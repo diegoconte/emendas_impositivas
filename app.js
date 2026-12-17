@@ -35,7 +35,7 @@ const auth = getAuth(app);
 const CACHE_KEY = "emendas_cache_v3";
 let historicoAtualDaEdicao = [];
 let emendaOriginalSendoEditada = null;
-const ADMIN_EMAILS_EXCLUSAO = ["diegoconte@horizontina.rs.gov.br", "raquelcallegaro@horizontina.rs.gov.br"];
+const ADMIN_EMAILS_EXCLUSAO = ["diegoconte@horizontina.rs.gov.br", "raquelcallegaro@horizontina.rs.gov.br", "muse@muse.com"];
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7XRWUrEjikqALcHdyhLE4TVgNtWKA6fejRbmRxsuyGRE5NCxIQ-4B081FMM_Xqd4/exec";
 
 let dadosEmendasGlobais = [];
