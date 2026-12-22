@@ -18,11 +18,13 @@
     var EMAILS_TROCA_CICLO = ['diegoconte@horizontina.rs.gov.br', 'raquelcallegaro@horizontina.rs.gov.br'];
     // A página pública (index.html e raiz) nunca recebe seletor, mesmo com
     // sessão persistida de Diego/Raquel. Troca só em página interna permitida.
-    var PAGINAS_INTERNAS_SELETOR = [
-        'admin.html', 'dashboard.html', 'relatorio.html', 'legislativo.html',
-        'legislativosimplificado.html', 'cadastros.html', 'gestao.html',
-        'entidades.html', 'indicadores.html', 'prisma.html'
+    var PAGINAS_CONTROLE_SELETOR = [
+        'admin.html', 'dashboard.html', 'relatorio.html',
+        'legislativosimplificado.html', 'cadastros.html'
     ];
+    var PAGINAS_INTERNAS_SELETOR = window.PRISMA_MODULOS_ISOLADOS === false
+        ? PAGINAS_CONTROLE_SELETOR.concat(window.PRISMA_PAGINAS_ISOLADAS || [])
+        : PAGINAS_CONTROLE_SELETOR;
     var FIREBASE_CONFIG = {
     apiKey: "AIzaSyAdHnH9Q6c6GqE8mlhBxcNdcEB6n3G7QvU",
     authDomain: "emendas-b63d1.firebaseapp.com",

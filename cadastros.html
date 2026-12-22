@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PRISMA • Painel de Cadastros & Parâmetros Estruturais</title>
+    <title>Controle de Emendas • Cadastros & Parâmetros</title>
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -53,6 +53,7 @@
         ::-webkit-scrollbar-thumb { background: #1f2735; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #2c374a; }
     </style>
+    <script src="prisma-isolamento.js"></script>
     <script src="ciclo.js"></script>
     <script src="enquadramentos.js"></script>
 </head>
@@ -112,7 +113,7 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="font-extrabold text-base tracking-tight text-white">PRISMA</span>
+                            <span class="font-extrabold text-base tracking-tight text-white">Controle de Emendas</span>
                             <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800">
                                 Cadastros & Parâmetros Centrais
                             </span>
@@ -131,11 +132,6 @@
                     <a href="legislativosimplificado.html" class="px-3 py-1.5 rounded-xl bg-[#12161f] hover:bg-[#181e2a] text-slate-300 border border-[#1f2735] text-xs font-semibold transition flex items-center gap-1.5 shadow-sm" title="Assistente Simplificado do Vereador">
                         <i class="fa-solid fa-feather-pointed text-emerald-400"></i>
                         <span class="hidden md:inline">Assistente Vereador</span>
-                    </a>
-
-                    <a href="legislativo.html" class="px-3 py-1.5 rounded-xl bg-[#12161f] hover:bg-[#181e2a] text-slate-300 border border-[#1f2735] text-xs font-semibold transition flex items-center gap-1.5 shadow-sm" title="Acessar o módulo completo com quadros de cotas">
-                        <i class="fa-solid fa-landmark text-blue-400"></i>
-                        <span class="hidden sm:inline">Portal Legislativo</span>
                     </a>
 
                     <a href="admin.html" class="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md border border-purple-500/40">
@@ -252,7 +248,7 @@
                 <div class="flex justify-between items-center pb-3 border-b border-[#1f2735]">
                     <div>
                         <h4 class="text-xs font-bold text-white uppercase tracking-wider">Histórico & Projeções Multiexercício</h4>
-                        <p class="text-[11px] text-slate-400">Quadro de referência dos parâmetros gravados para cada ano no PRISMA.</p>
+                        <p class="text-[11px] text-slate-400">Quadro de referência dos parâmetros gravados para cada ano no controle de emendas.</p>
                     </div>
                 </div>
 
@@ -810,7 +806,7 @@
     <footer class="bg-[#0a0d12] border-t border-[#1f2735] py-6 text-xs text-slate-400 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2">
             <div>
-                <span class="font-bold text-white">PRISMA • Painel Central de Cadastros e Parâmetros</span>
+                <span class="font-bold text-white">Controle de Emendas • Cadastros e Parâmetros</span>
                 <p class="text-[11px] text-slate-500">Alinhamento estrito à Lei 4.320/64, Lei Orgânica Municipal de Horizontina e Lei Complementar 210/2024.</p>
             </div>
             <span class="text-[11px] font-mono text-slate-500">Câmara Municipal de Horizontina • RS</span>
@@ -1744,7 +1740,7 @@
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(baseCadastros, null, 2));
             const a = document.createElement('a');
             a.setAttribute("href", dataStr);
-            a.setAttribute("download", `PRISMA_CADASTROS_COMPARTILHADOS_TODOS_OS_CICLOS_${new Date().toISOString().split('T')[0]}.json`);
+            a.setAttribute("download", `CONTROLE_EMENDAS_CADASTROS_COMPARTILHADOS_TODOS_OS_CICLOS_${new Date().toISOString().split('T')[0]}.json`);
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -1771,7 +1767,7 @@
                         renderizarComparativoExercicios();
                         mostrarToast("Base restaurada com sucesso a partir do arquivo!");
                     } else {
-                        mostrarToast("Arquivo JSON inválido para a base do PRISMA.", "erro");
+                        mostrarToast("Arquivo JSON inválido para a base de cadastros.", "erro");
                     }
                 } catch (err) {
                     mostrarToast("Falha ao ler o arquivo JSON.", "erro");

@@ -239,15 +239,6 @@ onAuthStateChanged(auth, async (user) => {
         dashboardScreen.classList.remove('hidden');
         dashboardScreen.classList.add('flex');
 
-        // LIBERA ACESSO EXCLUSIVO AOS MÓDULOS PRISMA PARA DIEGO E RAQUEL
-        if (user.email && ADMIN_EMAILS_EXCLUSAO.includes(user.email.toLowerCase())) {
-            const painelPrisma = document.getElementById('painel-prisma-admin');
-            if (painelPrisma) {
-                painelPrisma.classList.remove('hidden');
-                painelPrisma.classList.add('flex');
-            }
-        }
-
         await window.PrismaCiclo.pronto;
         if (window.PrismaCiclo.emailAutorizado(user.email) !== window.PrismaCiclo.podeTrocar) return;
         await carregarEtapasDoBanco();
