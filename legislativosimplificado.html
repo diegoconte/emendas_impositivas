@@ -883,12 +883,12 @@
         };
 
         if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         }
         const db = firebase.firestore();
 
         const STORAGE_KEY_CADASTROS = "prisma_cadastros_base_v2";
-        const STORAGE_KEY_EMENDAS = window.PrismaCiclo.chave("emendas_cache_v4");
+        const storageKeyEmendasAtual = () => window.PrismaCiclo.chave("emendas_cache_v4");
 
         // BASE ESTRUTURAL LIMPA (SEM EXEMPLOS PRÉ-PREENCHIDOS)
         const BASE_PADRAO_HORIZONTINA = {
@@ -939,7 +939,7 @@
 
         function carregarEmendasLocal() {
             try {
-                const s = localStorage.getItem(STORAGE_KEY_EMENDAS);
+                const s = localStorage.getItem(storageKeyEmendasAtual());
                 if (s) {
                     const p = JSON.parse(s);
                     if (Array.isArray(p)) return window.PrismaCiclo.filtrarDoCiclo(p);
@@ -1153,7 +1153,7 @@
                         ems.push({ id: docSnapRef.id, ...docSnapRef.data() });
                     });
                     listaEmendas = window.PrismaCiclo.filtrarDoCiclo(ems);
-                    localStorage.setItem(STORAGE_KEY_EMENDAS, JSON.stringify(listaEmendas));
+                    localStorage.setItem(storageKeyEmendasAtual(), JSON.stringify(listaEmendas));
 
                     popularSelectSecretarias();
                     popularSelectEntidadesCatalogo();
@@ -2283,7 +2283,7 @@ Responda ESTRITAMENTE em formato JSON:
                 emendaObj.id = `EM_${new Date().getTime()}`;
                 listaEmendas.push(emendaObj);
             }
-            localStorage.setItem(STORAGE_KEY_EMENDAS, JSON.stringify(listaEmendas));
+            localStorage.setItem(storageKeyEmendasAtual(), JSON.stringify(listaEmendas));
 
             try {
                 if (typeof db !== 'undefined') {
@@ -2627,7 +2627,7 @@ Responda ESTRITAMENTE em formato JSON:
             } catch(e) {}
 
             listaEmendas = listaEmendas.filter(e => e.id !== id);
-            localStorage.setItem(STORAGE_KEY_EMENDAS, JSON.stringify(listaEmendas));
+            localStorage.setItem(storageKeyEmendasAtual(), JSON.stringify(listaEmendas));
             renderizarMinhasEmendas();
             mostrarToast("Proposição excluída com sucesso.");
         }

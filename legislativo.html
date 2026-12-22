@@ -1208,12 +1208,12 @@
         };
 
         if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         }
         const db = firebase.firestore();
 
         const STORAGE_KEY_CADASTROS = "prisma_cadastros_base_v2";
-        const STORAGE_KEY_EMENDAS = window.PrismaCiclo.chave("emendas_cache_v4");
+        const storageKeyEmendasAtual = () => window.PrismaCiclo.chave("emendas_cache_v4");
 
         // BASE LIMPA OFICIAL DE HORIZONTINA (9 vereadores e 4 bancadas)
         const BASE_PADRAO_HORIZONTINA = {
@@ -1313,7 +1313,7 @@
 
         function carregarListaEmendasLocal() {
             try {
-                const salvo = localStorage.getItem(STORAGE_KEY_EMENDAS);
+                const salvo = localStorage.getItem(storageKeyEmendasAtual());
                 if (salvo) {
                     const p = JSON.parse(salvo);
                     if (Array.isArray(p)) return window.PrismaCiclo.filtrarDoCiclo(p);
@@ -1429,7 +1429,7 @@ const emendasDoExercicio = window.PrismaCiclo.filtrarDoCiclo(listaEmendas);
                     });
 
                     listaEmendas = window.PrismaCiclo.filtrarDoCiclo(emendasNuvem);
-                    localStorage.setItem(STORAGE_KEY_EMENDAS, JSON.stringify(listaEmendas));
+                    localStorage.setItem(storageKeyEmendasAtual(), JSON.stringify(listaEmendas));
 
                     popularSeletorAnos();
                     recalcularConsumoComEmendasReais();
@@ -1449,7 +1449,7 @@ const emendasDoExercicio = window.PrismaCiclo.filtrarDoCiclo(listaEmendas);
         // SINCRONIA EM TEMPO REAL ENTRE ABAS E JANELAS
         window.addEventListener('storage', (e) => {
             if (!window.PrismaCiclo.decisaoConcluida) return;
-            if (e.key === STORAGE_KEY_CADASTROS || e.key === STORAGE_KEY_EMENDAS) {
+            if (e.key === STORAGE_KEY_CADASTROS || e.key === storageKeyEmendasAtual()) {
                 baseCentral = carregarBaseCentral();
                 listaEmendas = carregarListaEmendasLocal();
                 popularSeletorAnos();
@@ -2648,7 +2648,7 @@ const emendasDoAno = window.PrismaCiclo.filtrarDoCiclo(listaEmendas);
                     mostrarToast(`Emenda nº ${numEmenda} cadastrada com sucesso!`);
                 }
 
-                localStorage.setItem(STORAGE_KEY_EMENDAS, JSON.stringify(listaEmendas));
+                localStorage.setItem(storageKeyEmendasAtual(), JSON.stringify(listaEmendas));
                 window.dispatchEvent(new Event("storage"));
 
                 recalcularConsumoComEmendasReais();
@@ -2768,7 +2768,7 @@ const emendasDoAno = window.PrismaCiclo.filtrarDoCiclo(listaEmendas);
                 }
 
                 listaEmendas = listaEmendas.filter(e => e.id !== id);
-                localStorage.setItem(STORAGE_KEY_EMENDAS, JSON.stringify(listaEmendas));
+                localStorage.setItem(storageKeyEmendasAtual(), JSON.stringify(listaEmendas));
                 window.dispatchEvent(new Event("storage"));
 
                 recalcularConsumoComEmendasReais();

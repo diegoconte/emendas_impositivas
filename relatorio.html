@@ -121,7 +121,7 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -133,7 +133,7 @@
             appId: "1:819384266831:web:d94187838a57bbe0f67a3a"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
         let secretariasMapGlobais = {}; 
@@ -467,7 +467,7 @@ Seja objetivo, analítico e profissional. Não use saudações. Foque em apontar
             container.classList.add('flex');
         }
 
-        window.PrismaCiclo.pronto.then(() => gerarRelatorio());
+        window.PrismaCiclo.pronto.then(() => { document.getElementById('data-relatorio').textContent = hoje.toLocaleDateString('pt-BR', opcoesData) + ' • Ciclo ' + window.PrismaCiclo.rotulo + ' (' + window.PrismaCiclo.atual + ')'; gerarRelatorio(); });
     </script>
 </body>
 </html>

@@ -148,7 +148,7 @@
 
     <script type="module">
         // Importando o Firebase para baixar as etapas dinamicamente
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -160,7 +160,7 @@
             appId: "1:819384266831:web:d94187838a57bbe0f67a3a"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
         // --- 1. CONFIGURAÇÕES BASE (Serão substituídas pelo Firebase) ---

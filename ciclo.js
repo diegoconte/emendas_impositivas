@@ -16,6 +16,13 @@
     ];
     var PADRAO = CICLOS[0].id;
     var EMAILS_TROCA_CICLO = ['diegoconte@horizontina.rs.gov.br', 'raquelcallegaro@horizontina.rs.gov.br'];
+    // A página pública (index.html e raiz) nunca recebe seletor, mesmo com
+    // sessão persistida de Diego/Raquel. Troca só em página interna permitida.
+    var PAGINAS_INTERNAS_SELETOR = [
+        'admin.html', 'dashboard.html', 'relatorio.html', 'legislativo.html',
+        'legislativosimplificado.html', 'cadastros.html', 'gestao.html',
+        'entidades.html', 'indicadores.html', 'prisma.html'
+    ];
     var FIREBASE_CONFIG = {
     apiKey: "AIzaSyAdHnH9Q6c6GqE8mlhBxcNdcEB6n3G7QvU",
     authDomain: "emendas-b63d1.firebaseapp.com",
@@ -49,13 +56,30 @@
         return EMAILS_TROCA_CICLO.indexOf(String(email || '').trim().toLowerCase()) !== -1;
     }
 
+    function nomePagina(valor) {
+        var texto = String(valor || '').trim().toLowerCase();
+        if (!texto) {
+            try { texto = String(window.location.pathname || '').toLowerCase(); } catch (e) { texto = ''; }
+        }
+        texto = texto.split('?')[0].split('#')[0];
+        var nome = texto.split('/').pop();
+        return nome || 'index.html';
+    }
+
+    function paginaInternaPermitida(valor) {
+        return PAGINAS_INTERNAS_SELETOR.indexOf(nomePagina(valor)) !== -1;
+    }
+
     function decidirAcesso(entrada) {
         entrada = entrada || {};
         var solicitadoValido = cicloPorId(normalizarId(entrada.solicitado)) ? normalizarId(entrada.solicitado) : null;
         var publicoValido = cicloPorId(normalizarId(entrada.publico)) ? normalizarId(entrada.publico) : PADRAO;
-        var autorizado = emailAutorizado(entrada.email);
+        var paginaInterna = paginaInternaPermitida(entrada.pagina);
+        var autorizado = emailAutorizado(entrada.email) && paginaInterna;
         var atualDecidido = autorizado ? (solicitadoValido || publicoValido) : publicoValido;
         return {
+            paginaInterna: paginaInterna,
+            podeMostrarSeletor: autorizado,
             podeTrocar: autorizado,
             publico: publicoValido,
             atual: atualDecidido,
@@ -63,8 +87,9 @@
         };
     }
 
-    function payloadConfigPortal(email, cicloId, agoraIso) {
+    function payloadConfigPortal(email, cicloId, agoraIso, pagina) {
         if (!emailAutorizado(email)) throw new Error('Somente Diego e Raquel podem definir o ano visível para todos.');
+        if (pagina !== undefined && !paginaInternaPermitida(pagina)) throw new Error('O ano visível para todos só pode ser definido em página interna.');
         var alvo = normalizarId(cicloId);
         if (!cicloPorId(alvo)) throw new Error('Ciclo inválido.');
         return {
@@ -74,8 +99,8 @@
         };
     }
 
-    async function definirComGravador(email, cicloId, gravador, agoraIso) {
-        var payload = payloadConfigPortal(email, cicloId, agoraIso);
+    async function definirComGravador(email, cicloId, gravador, agoraIso, pagina) {
+        var payload = payloadConfigPortal(email, cicloId, agoraIso, pagina);
         await gravador(payload);
         return payload;
     }
@@ -228,7 +253,7 @@
     }
 
     function trocar(novoCiclo) {
-        if (!podeTrocar) return;
+        if (!decisaoConcluida || !podeTrocar || !paginaInternaPermitida()) return false;
         var alvo = normalizarId(novoCiclo);
         if (!cicloPorId(alvo) || alvo === atual) return;
         limparEstadoTransitorio();
@@ -237,6 +262,7 @@
         // Recarregar é parte do isolamento: filtros, busca, seleção,
         // paginação e arrays globais do ciclo anterior são descartados.
         window.location.assign(url.toString());
+        return true;
     }
 
     function reescreverLinks(raiz) {
@@ -262,7 +288,7 @@
     function montarSeletor() {
         var existente = document.getElementById('seletor-ciclo-global');
         if (existente) existente.remove();
-        if (!podeTrocar || !document.body) return;
+        if (!decisaoConcluida || !podeTrocar || !paginaInternaPermitida() || !document.body) return false;
         var caixa = document.createElement('div');
         caixa.id = 'seletor-ciclo-global';
         caixa.setAttribute('role', 'group');
@@ -316,6 +342,7 @@
         if (document.title && document.title.indexOf(infoAtual.rotulo) === -1) {
             document.title += ' • Ciclo ' + infoAtual.rotulo;
         }
+        return true;
     }
 
     function iniciarInterface() {
@@ -369,10 +396,10 @@
     async function definirCicloPublico(cicloId) {
         var alvo = normalizarId(cicloId) || atual;
         var info = cicloPorId(alvo);
-        if (!podeTrocar || !info) return;
+        if (!decisaoConcluida || !podeTrocar || !paginaInternaPermitida() || !info) return false;
         if (!window.confirm('Tornar o ciclo ' + info.rotulo + ' o ano visível para todos? Os demais membros passarão a ver somente esse ciclo.')) return;
         try {
-            var payload = await definirComGravador(usuarioEmail, alvo, gravarConfigPortal);
+            var payload = await definirComGravador(usuarioEmail, alvo, gravarConfigPortal, undefined, nomePagina());
             publico = payload.ciclo_publico;
             configPortalExiste = true;
             revelarPagina();
@@ -382,6 +409,15 @@
             console.error('Falha ao definir ciclo público:', e);
             window.alert('Não foi possível definir o ano visível para todos. ' + (e && e.message ? e.message : ''));
         }
+    }
+
+    function normalizarUrlSemRecarregar(cicloId) {
+        try {
+            var url = new URL(window.location.href);
+            url.searchParams.set('ciclo', cicloId);
+            window.history.replaceState(null, '', url.toString());
+            solicitado = cicloId;
+        } catch (e) { /* ambiente de teste sem histórico */ }
     }
 
     function redirecionarParaCiclo(cicloId) {
@@ -405,10 +441,15 @@
         var primeiroAuth = true;
         var emailInicial = undefined;
         try {
+          if (!paginaInternaPermitida()) {
+            // Página pública não depende de login/sessão: nunca mostra seletor
+            // e só lê o ciclo público, com fallback rápido para 25/26.
+            config = await comTimeout(lerConfigPortal(), 3500, 'configuração do portal');
+          } else {
             var modulos = await comTimeout(Promise.all([
                 import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
                 import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')
-            ]), 8000, 'Firebase Auth');
+            ]), 5000, 'Firebase Auth');
             var appMod = modulos[0];
             var authMod = modulos[1];
             var app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FIREBASE_CONFIG);
@@ -429,25 +470,42 @@
                 });
             });
             var resultados = await Promise.allSettled([
-                comTimeout(authPronto, 8000, 'sessão'),
-                comTimeout(lerConfigPortal(), 8000, 'configuração do portal')
+                comTimeout(authPronto, 5000, 'sessão'),
+                comTimeout(lerConfigPortal(), 5000, 'configuração do portal')
             ]);
             if (resultados[0].status === 'fulfilled') email = resultados[0].value;
             if (resultados[1].status === 'fulfilled') config = resultados[1].value;
             else console.warn('Ciclo público não lido; usando padrão seguro 25/26.', resultados[1].reason);
+          }
         } catch (e) {
             console.warn('Gate de ciclo sem Firebase; usando padrão seguro 25/26.', e);
         }
 
-        var decisao = decidirAcesso({ email: email, solicitado: solicitado, publico: config.publico });
+        var decisao = decidirAcesso({ email: email, solicitado: solicitado, publico: config.publico, pagina: nomePagina() });
         usuarioEmail = email;
         publico = decisao.publico;
         podeTrocar = decisao.podeTrocar;
         configPortalExiste = !!config.existe;
 
-        if (decisao.redirecionarPara) {
+        if (decisao.redirecionarPara && !decisao.paginaInterna) {
+            // Público: normaliza a URL e carrega o ciclo público sem reload,
+            // sem seletor e sem depender de login.
+            normalizarUrlSemRecarregar(decisao.redirecionarPara);
+        } else if (decisao.redirecionarPara) {
             redirecionarParaCiclo(decisao.redirecionarPara);
-            return; // pronto nunca resolve nesta página: nenhum dado do outro ciclo é carregado/renderizado.
+            // Fallback anti-tela-oculta: se o navegador bloquear/atrasar o
+            // redirect, normaliza para o ciclo público e resolve o gate.
+            setTimeout(function () {
+                if (decisaoConcluida) return;
+                normalizarUrlSemRecarregar(decisao.publico);
+                atual = decisao.publico;
+                infoAtual = cicloPorId(atual);
+                decisaoConcluida = true;
+                revelarPagina();
+                iniciarInterface();
+                resolverPronto(decisao);
+            }, 2500);
+            return;
         }
 
         atual = decisao.atual;
@@ -458,8 +516,8 @@
         resolverPronto(decisao);
 
         // Primeira entrada de Diego/Raquel cria a configuração inicial sem tocar em emendas.
-        if (podeTrocar && !configPortalExiste) {
-            definirComGravador(usuarioEmail, PADRAO, gravarConfigPortal).then(function () {
+        if (podeTrocar && paginaInternaPermitida() && !configPortalExiste) {
+            definirComGravador(usuarioEmail, PADRAO, gravarConfigPortal, undefined, nomePagina()).then(function () {
                 configPortalExiste = true;
             }).catch(function (e) {
                 console.warn('Configuração inicial do ciclo público ainda não gravada.', e);
@@ -488,10 +546,6 @@
     window.PrismaCiclo = {
         CICLOS: CICLOS,
         PADRAO: PADRAO,
-        atual: atual,
-        rotulo: infoAtual.rotulo,
-        anoIndicacao: infoAtual.indicacao,
-        anoExecucao: infoAtual.execucao,
         normalizarId: normalizarId,
         cicloDoRegistro: cicloDoRegistro,
         pertenceAoCiclo: pertenceAoCiclo,
@@ -505,12 +559,21 @@
         reescreverLinks: reescreverLinks,
         pronto: pronto,
         emailAutorizado: emailAutorizado,
+        nomePagina: nomePagina,
+        paginaInternaPermitida: paginaInternaPermitida,
+        montarSeletor: montarSeletor,
         decidirAcesso: decidirAcesso,
         definirCicloPublico: definirCicloPublico,
         _definirComGravador: definirComGravador,
         _payloadConfigPortal: payloadConfigPortal
     };
     Object.defineProperties(window.PrismaCiclo, {
+        atual: { enumerable: true, get: function () { return atual; } },
+        rotulo: { enumerable: true, get: function () { return infoAtual.rotulo; } },
+        anoIndicacao: { enumerable: true, get: function () { return infoAtual.indicacao; } },
+        anoExecucao: { enumerable: true, get: function () { return infoAtual.execucao; } },
+        paginaInterna: { enumerable: true, get: function () { return paginaInternaPermitida(); } },
+        podeMostrarSeletor: { enumerable: true, get: function () { return decisaoConcluida && podeTrocar && paginaInternaPermitida(); } },
         publico: { enumerable: true, get: function () { return publico; } },
         podeTrocar: { enumerable: true, get: function () { return podeTrocar; } },
         usuarioEmail: { enumerable: true, get: function () { return usuarioEmail; } },

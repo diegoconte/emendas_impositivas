@@ -1,5 +1,5 @@
 // 📁 MÓDULO 1: IMPORTS E CONFIGURAÇÕES DO FIREBASE
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, addDoc, getDocs, updateDoc, doc, deleteDoc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -34,12 +34,12 @@ const firebaseConfig = {
     measurementId: "G-YYGZRLDYQD"
 };
 
-const app = initializeApp(firebaseConfig);
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 
 const CICLO = window.PrismaCiclo;
-const CACHE_KEY = CICLO.chave("emendas_cache_v4");
+const cacheKeyAtual = () => CICLO.chave("emendas_cache_v4");
 let historicoAtualDaEdicao = [];
 let emendaOriginalSendoEditada = null;
 const ADMIN_EMAILS_EXCLUSAO = ["diegoconte@horizontina.rs.gov.br", "raquelcallegaro@horizontina.rs.gov.br", "muse@muse.com"];
@@ -305,7 +305,7 @@ async function carregarEmendasDaMemoriaOuBanco(forcarSincronizacao = false) {
 
         dadosEmendasGlobais = CICLO.filtrarDoCiclo(emendasBaixadas);
         selecionadasGlobais = new Set([...selecionadasGlobais].filter(id => dadosEmendasGlobais.some(e => e.id === id)));
-        localStorage.setItem(CACHE_KEY, JSON.stringify(dadosEmendasGlobais));
+        localStorage.setItem(cacheKeyAtual(), JSON.stringify(dadosEmendasGlobais));
         if (forcarSincronizacao) showToast("Dados sincronizados com o servidor.", "success");
         
         const filtroBusca = localStorage.getItem(CICLO.chave('filtro_busca_pendente'));
@@ -338,7 +338,7 @@ async function carregarEmendasDaMemoriaOuBanco(forcarSincronizacao = false) {
     } catch (error) {
         showToast("Erro ao buscar dados do servidor.", "error");
         console.error(error);
-        const cache = localStorage.getItem(CACHE_KEY);
+        const cache = localStorage.getItem(cacheKeyAtual());
         if (cache) { 
             dadosEmendasGlobais = CICLO.filtrarDoCiclo(JSON.parse(cache)); 
             aplicarFiltrosEOrdenacao(); 
@@ -1094,7 +1094,7 @@ function inativarEmenda(id) {
             await updateDoc(docRef, { historico_status: historico, data_atualizacao: new Date().toISOString() });
             const index = dadosEmendasGlobais.findIndex(e => e.id === id);
             if(index !== -1) dadosEmendasGlobais[index].historico_status = historico;
-            localStorage.setItem(CACHE_KEY, JSON.stringify(dadosEmendasGlobais));
+            localStorage.setItem(cacheKeyAtual(), JSON.stringify(dadosEmendasGlobais));
             showToast("Emenda cancelada com sucesso.", "success");
             aplicarFiltrosEOrdenacao();
             const autorParaEmail = emenda.vereador !== "Nenhum (Emenda de Bancada)" ? emenda.vereador : emenda.bancada;
@@ -1110,7 +1110,7 @@ function excluirEmendaDefinitivamente(id) {
             if (!emendaExcluida || !CICLO.pertenceAoCiclo(emendaExcluida)) { showToast("Registro fora do ciclo selecionado.", "error"); return; }
             await deleteDoc(doc(db, "emendas", id));
             dadosEmendasGlobais = dadosEmendasGlobais.filter(e => e.id !== id);
-            localStorage.setItem(CACHE_KEY, JSON.stringify(dadosEmendasGlobais));
+            localStorage.setItem(cacheKeyAtual(), JSON.stringify(dadosEmendasGlobais));
             showToast("Emenda excluída com sucesso do sistema.", "success");
             aplicarFiltrosEOrdenacao();
             if (emendaExcluida) {
@@ -1233,7 +1233,7 @@ if(btnSalvar) {
                 }
             }
 
-            localStorage.setItem(CACHE_KEY, JSON.stringify(dadosEmendasGlobais));
+            localStorage.setItem(cacheKeyAtual(), JSON.stringify(dadosEmendasGlobais));
             aplicarFiltrosEOrdenacao();
             const autorParaEmail = novaEmendaData.vereador !== "Nenhum (Emenda de Bancada)" ? novaEmendaData.vereador : novaEmendaData.bancada;
             enviarNotificacaoEmail(novaEmendaData.numero_processo, novaEmendaData.numero_emenda, autorParaEmail, emailAcao, emailDetalhes);
@@ -1592,7 +1592,7 @@ if(btnUnirEmendas) {
                     if(em) em.grupo_id = grupoId;
                 });
 
-                localStorage.setItem(CACHE_KEY, JSON.stringify(dadosEmendasGlobais));
+                localStorage.setItem(cacheKeyAtual(), JSON.stringify(dadosEmendasGlobais));
                 aplicarFiltrosEOrdenacao();
                 
                 document.querySelectorAll('.check-emenda').forEach(cb => cb.checked = false);
@@ -1630,7 +1630,7 @@ if(btnDesunir) {
                 const bannerGrupo = document.getElementById('banner-grupo');
                 if(bannerGrupo) bannerGrupo.classList.add('hidden');
                 
-                localStorage.setItem(CACHE_KEY, JSON.stringify(dadosEmendasGlobais));
+                localStorage.setItem(cacheKeyAtual(), JSON.stringify(dadosEmendasGlobais));
                 aplicarFiltrosEOrdenacao();
                 showToast("Emenda desvinculada do grupo com sucesso.", "success");
             } catch(e) {
