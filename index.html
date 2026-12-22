@@ -37,6 +37,8 @@
         }
         .animate-pulse-slow { animation: pulse-slow 3s ease-in-out infinite; }
     </style>
+    <script src="ciclo.js"></script>
+    <script src="enquadramentos.js"></script>
 </head>
 <body class="bg-gray-50 dark:bg-gray-900 min-h-screen text-gray-800 dark:text-gray-100 flex flex-col relative overflow-x-hidden transition-colors duration-300">
 
@@ -260,7 +262,7 @@
             let querySnapshot;
 
             try {
-                const ultimaSincronizacao = localStorage.getItem('ultima_sincronizacao_publica');
+                const ultimaSincronizacao = localStorage.getItem(window.PrismaCiclo.chave('ultima_sincronizacao_publica'));
                 const agora = new Date().getTime();
 
                 if (ultimaSincronizacao && (agora - parseInt(ultimaSincronizacao)) < TEMPO_CACHE_MILISSEGUNDOS) {
@@ -271,22 +273,25 @@
                             document.getElementById('status-sincronizacao').classList.add('flex');
                         } else {
                             querySnapshot = await getDocsFromServer(colRef);
-                            localStorage.setItem('ultima_sincronizacao_publica', agora.toString());
+                            localStorage.setItem(window.PrismaCiclo.chave('ultima_sincronizacao_publica'), agora.toString());
                         }
                     } catch (e) {
                         querySnapshot = await getDocsFromServer(colRef);
-                        localStorage.setItem('ultima_sincronizacao_publica', agora.toString());
+                        localStorage.setItem(window.PrismaCiclo.chave('ultima_sincronizacao_publica'), agora.toString());
                     }
                 } else {
                     querySnapshot = await getDocsFromServer(colRef);
-                    localStorage.setItem('ultima_sincronizacao_publica', agora.toString());
+                    localStorage.setItem(window.PrismaCiclo.chave('ultima_sincronizacao_publica'), agora.toString());
                 }
 
-                const emendas = [];
-                querySnapshot.forEach((doc) => emendas.push({ id: doc.id, ...doc.data() }));
+                const todasEmendas = [];
+                querySnapshot.forEach((doc) => todasEmendas.push({ id: doc.id, ...doc.data() }));
+                const emendas = window.PrismaCiclo.filtrarDoCiclo(todasEmendas);
 
                 if (emendas.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">Nenhuma emenda registrada ainda.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">Nenhuma emenda registrada no ciclo ${window.PrismaCiclo.rotulo}.</td></tr>`;
+                    document.getElementById('resumo-valor-total').textContent = (0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+                    document.getElementById('resumo-qtd-total').textContent = 0;
                     document.getElementById('loading-resumo').innerHTML = '<p class="text-gray-400">Sem dados para resumo.</p>';
                     return;
                 }
@@ -369,7 +374,7 @@
                         <tr class="border-b border-gray-100 dark:border-gray-700/50 ${rowClass}">
                             <td class="px-4 py-4 sm:px-6">
                                 <div class="text-sm font-black text-gray-800 dark:text-gray-200 transition-colors">${emenda.numero_emenda || '-'}</div>
-                                <div class="text-[11px] font-mono text-gray-500 dark:text-gray-400 mt-1 transition-colors">Proc: ${emenda.numero_processo || '-'}</div>
+                                <div class="text-[11px] font-mono text-gray-500 dark:text-gray-400 mt-1 transition-colors">Proc: ${emenda.numero_processo || '-'}<br>${window.PrismaEnquadramentos.rotuloDoRegistro(emenda)}</div>
                             </td>
                             <td class="px-4 py-4 sm:px-6">
                                 <div class="text-sm">${vereadorFormatado}</div>
@@ -399,12 +404,12 @@
         }
 
         async function registrarAcesso() {
-            const contadorRef = doc(db, "metricas", "acessos");
+            const contadorRef = doc(db, "metricas", window.PrismaCiclo.atual === window.PrismaCiclo.PADRAO ? "acessos" : "acessos_" + window.PrismaCiclo.atual);
             const elContador = document.getElementById('contador-texto');
             try {
                 const docSnap = await getDoc(contadorRef);
                 const agora = new Date().getTime();
-                const ultimoAcesso = localStorage.getItem('ultimo_acesso_emendas');
+                const ultimoAcesso = localStorage.getItem(window.PrismaCiclo.chave('ultimo_acesso_emendas'));
                 let qtdeAtual = 0;
 
                 if (docSnap.exists()) qtdeAtual = docSnap.data().quantidade || 0;
@@ -417,7 +422,7 @@
                         await setDoc(contadorRef, { quantidade: 1 });
                         qtdeAtual = 1;
                     }
-                    localStorage.setItem('ultimo_acesso_emendas', agora.toString());
+                    localStorage.setItem(window.PrismaCiclo.chave('ultimo_acesso_emendas'), agora.toString());
                 }
                 elContador.textContent = qtdeAtual.toLocaleString('pt-BR');
             } catch (error) {
@@ -441,8 +446,7 @@
         }
 
         gerarVersaoAuto();
-        registrarAcesso();
-        carregarTabelaPublica();
+        window.PrismaCiclo.pronto.then(() => { registrarAcesso(); carregarTabelaPublica(); });
     </script>
 </body>
 </html>

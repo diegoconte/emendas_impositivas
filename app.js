@@ -17,6 +17,12 @@ function gerarVersaoAuto() {
     } catch(e) {}
 }
 gerarVersaoAuto();
+document.addEventListener('DOMContentLoaded', () => {
+    const np = document.getElementById('num_processo');
+    const ne = document.getElementById('num_emenda');
+    if (np) np.placeholder = 'Ex: 339991/' + window.PrismaCiclo.anoExecucao;
+    if (ne) ne.placeholder = 'Ex: 071/' + window.PrismaCiclo.anoIndicacao;
+});
 
 const firebaseConfig = {
     apiKey: "AIzaSyAdHnH9Q6c6GqE8mlhBxcNdcEB6n3G7QvU",
@@ -32,7 +38,8 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 
-const CACHE_KEY = "emendas_cache_v3";
+const CICLO = window.PrismaCiclo;
+const CACHE_KEY = CICLO.chave("emendas_cache_v4");
 let historicoAtualDaEdicao = [];
 let emendaOriginalSendoEditada = null;
 const ADMIN_EMAILS_EXCLUSAO = ["diegoconte@horizontina.rs.gov.br", "raquelcallegaro@horizontina.rs.gov.br", "muse@muse.com"];
@@ -87,16 +94,35 @@ let ETAPAS_INDIRETA = [
     { id: 16, status: "Aprovação Final das Contas", pct: 100, prazo: "2026-12-30", class: "bg-green-800/40 text-green-300 border-green-700/50" }
 ];
 
+function deslocarPrazosEtapas(lista) {
+    const deslocamento = CICLO.anoExecucao - 2026;
+    return lista.map(etapa => {
+        if (!etapa.prazo || deslocamento === 0) return { ...etapa };
+        const partes = etapa.prazo.split("-");
+        partes[0] = String(Number(partes[0]) + deslocamento);
+        return { ...etapa, prazo: partes.join("-") };
+    });
+}
+ETAPAS_DIRETA = deslocarPrazosEtapas(ETAPAS_DIRETA);
+ETAPAS_INDIRETA = deslocarPrazosEtapas(ETAPAS_INDIRETA);
+
 async function carregarEtapasDoBanco() {
     try {
         const configRef = doc(db, "configuracoes", "etapas");
         const snap = await getDoc(configRef);
         if (snap.exists()) {
             const data = snap.data();
-            if (data.direta && data.direta.length > 0) ETAPAS_DIRETA = data.direta;
-            if (data.indireta && data.indireta.length > 0) ETAPAS_INDIRETA = data.indireta;
-        } else {
-            await setDoc(configRef, { direta: ETAPAS_DIRETA, indireta: ETAPAS_INDIRETA });
+            const doCiclo = data.ciclos && data.ciclos[CICLO.atual];
+            if (doCiclo) {
+                if (doCiclo.direta && doCiclo.direta.length > 0) ETAPAS_DIRETA = doCiclo.direta;
+                if (doCiclo.indireta && doCiclo.indireta.length > 0) ETAPAS_INDIRETA = doCiclo.indireta;
+            } else if (CICLO.atual === CICLO.PADRAO) {
+                // Legado: direta/indireta na raiz pertencem a 25/26.
+                if (data.direta && data.direta.length > 0) ETAPAS_DIRETA = data.direta;
+                if (data.indireta && data.indireta.length > 0) ETAPAS_INDIRETA = data.indireta;
+            }
+            // Em 26/27 sem slot próprio, mantém prazos deslocados para 2027;
+            // nunca herda prazos de 2026 nem cria documento automaticamente.
         }
     } catch (e) {
         console.error("Usando etapas locais (falha ao ler Firebase):", e);
@@ -111,6 +137,8 @@ async function enviarNotificacaoEmail(processo, emenda, autor, acaoRealizada, de
         autor: autor || "N/A", 
         acaoRealizada: acaoRealizada || "Ação não especificada", 
         detalhes: detalhes || "Sem detalhes adicionais.", 
+        ciclo: CICLO.atual,
+        cicloRotulo: CICLO.rotulo,
         usuario: auth.currentUser ? auth.currentUser.email : "Administrador" 
     };
     try {
@@ -220,6 +248,8 @@ onAuthStateChanged(auth, async (user) => {
             }
         }
 
+        await window.PrismaCiclo.pronto;
+        if (window.PrismaCiclo.emailAutorizado(user.email) !== window.PrismaCiclo.podeTrocar) return;
         await carregarEtapasDoBanco();
         carregarEmendasDaMemoriaOuBanco();
     } else {
@@ -256,6 +286,8 @@ document.getElementById('form-login').addEventListener('submit', (e) => {
 
 document.getElementById('btn-logout').addEventListener('click', () => {
     welcomeModalJaExibidoNestaSessao = false;
+    dadosEmendasGlobais = []; filtradosGlobais = []; selecionadasGlobais.clear();
+    emendaOriginalSendoEditada = null; historicoAtualDaEdicao = [];
     signOut(auth).catch(() => showToast("Erro ao sair.", "error"));
 });
 
@@ -271,20 +303,35 @@ async function carregarEmendasDaMemoriaOuBanco(forcarSincronizacao = false) {
         const emendasBaixadas = [];
         querySnapshot.forEach((doc) => { emendasBaixadas.push({ id: doc.id, ...doc.data() }); });
 
-        localStorage.setItem(CACHE_KEY, JSON.stringify(emendasBaixadas));
-        dadosEmendasGlobais = emendasBaixadas;
+        dadosEmendasGlobais = CICLO.filtrarDoCiclo(emendasBaixadas);
+        selecionadasGlobais = new Set([...selecionadasGlobais].filter(id => dadosEmendasGlobais.some(e => e.id === id)));
+        localStorage.setItem(CACHE_KEY, JSON.stringify(dadosEmendasGlobais));
         if (forcarSincronizacao) showToast("Dados sincronizados com o servidor.", "success");
         
-        const filtroBusca = localStorage.getItem('filtro_busca_pendente');
-        const filtroStatus = localStorage.getItem('filtro_status_pendente');
+        const filtroBusca = localStorage.getItem(CICLO.chave('filtro_busca_pendente'));
+        const filtroStatus = localStorage.getItem(CICLO.chave('filtro_status_pendente'));
+        const filtroEnquadramentoPendente = localStorage.getItem(CICLO.chave('filtro_enquadramento_pendente'));
         
         if (filtroBusca) {
             document.getElementById('filtro-busca').value = filtroBusca;
-            localStorage.removeItem('filtro_busca_pendente');
+            localStorage.removeItem(CICLO.chave('filtro_busca_pendente'));
         }
         if (filtroStatus) {
             document.getElementById('filtro-status').value = filtroStatus;
-            localStorage.removeItem('filtro_status_pendente');
+            localStorage.removeItem(CICLO.chave('filtro_status_pendente'));
+        }
+        if (filtroEnquadramentoPendente) {
+            const selEnq = document.getElementById('filtro-enquadramento');
+            if (selEnq) {
+                if (!Array.from(selEnq.options).some(o => o.value === filtroEnquadramentoPendente)) {
+                    const op = document.createElement('option');
+                    op.value = filtroEnquadramentoPendente;
+                    op.textContent = filtroEnquadramentoPendente;
+                    selEnq.appendChild(op);
+                }
+                selEnq.value = filtroEnquadramentoPendente;
+            }
+            localStorage.removeItem(CICLO.chave('filtro_enquadramento_pendente'));
         }
         aplicarFiltrosEOrdenacao();
         verificarEExibirBoasVindas();
@@ -293,7 +340,7 @@ async function carregarEmendasDaMemoriaOuBanco(forcarSincronizacao = false) {
         console.error(error);
         const cache = localStorage.getItem(CACHE_KEY);
         if (cache) { 
-            dadosEmendasGlobais = JSON.parse(cache); 
+            dadosEmendasGlobais = CICLO.filtrarDoCiclo(JSON.parse(cache)); 
             aplicarFiltrosEOrdenacao(); 
             verificarEExibirBoasVindas();
         }
@@ -399,13 +446,14 @@ function renderizarGauge(atual, esperado) {
 }
 
 function aplicarFiltrosEOrdenacao() {
-    let filtrados = [...dadosEmendasGlobais];
+    let filtrados = CICLO.filtrarDoCiclo(dadosEmendasGlobais);
 
     const busca = document.getElementById('filtro-busca').value.toLowerCase();
     const autor = document.getElementById('filtro-autor').value;
     const status = document.getElementById('filtro-status').value;
     const soRemanejadas = document.getElementById('filtro-remanejada').checked;
     const soEngenharia = document.getElementById('filtro-engenharia') ? document.getElementById('filtro-engenharia').checked : false;
+    const filtroEnquadramento = document.getElementById('filtro-enquadramento') ? document.getElementById('filtro-enquadramento').value : '';
 
     filtrados = filtrados.filter(emenda => {
         let statusAtual = "Recepção e Cadastro da Emenda";
@@ -434,7 +482,7 @@ function aplicarFiltrosEOrdenacao() {
                 ${emenda.bancada || ''} 
                 ${emenda.vereador || ''} 
                 ${emenda.acao || ''} 
-                ${emenda.enquadramento || ''}
+                ${emenda.enquadramento || ''} ${emenda.enquadramento_codigo || ''} ${window.PrismaEnquadramentos ? window.PrismaEnquadramentos.rotuloDoRegistro(emenda) : ''}
                 ${statusAtual}
                 ${tipoExec}
                 ${emenda.projeto_engenharia ? 'engenharia projeto' : ''}
@@ -461,7 +509,14 @@ function aplicarFiltrosEOrdenacao() {
         let passaEngenharia = true;
         if (soEngenharia) passaEngenharia = emenda.projeto_engenharia === true;
 
-        return passaAba && passaBusca && passaAutor && passaStatus && passaRemanejada && passaEngenharia;
+        let passaEnquadramento = true;
+        if (filtroEnquadramento === 'NAO_INFORMADO') {
+            passaEnquadramento = !window.PrismaEnquadramentos.codigoDoRegistro(emenda);
+        } else if (filtroEnquadramento) {
+            passaEnquadramento = window.PrismaEnquadramentos.codigoDoRegistro(emenda) === filtroEnquadramento;
+        }
+
+        return passaAba && passaBusca && passaAutor && passaStatus && passaRemanejada && passaEngenharia && passaEnquadramento;
     });
 
     filtrados.sort((a, b) => {
@@ -505,6 +560,8 @@ document.getElementById('filtro-autor').addEventListener('change', aplicarFiltro
 document.getElementById('filtro-status').addEventListener('change', aplicarFiltrosEOrdenacao);
 document.getElementById('filtro-remanejada').addEventListener('change', aplicarFiltrosEOrdenacao);
 document.getElementById('filtro-engenharia').addEventListener('change', aplicarFiltrosEOrdenacao);
+const elFiltroEnquadramento = document.getElementById('filtro-enquadramento');
+if (elFiltroEnquadramento) elFiltroEnquadramento.addEventListener('change', aplicarFiltrosEOrdenacao);
 
 const btnAbaAtivas = document.getElementById('btn-aba-ativas');
 const btnAbaFinalizadas = document.getElementById('btn-aba-finalizadas');
@@ -598,7 +655,7 @@ function renderizarTabela(dados) {
         tr.innerHTML = `
             <td class="px-6 py-4"><div class="text-sm font-bold text-slate-200">${emenda.numero_processo || '-'}</div><div class="text-xs text-slate-500">${emenda.numero_emenda || '-'}</div>${prioridadeHtml} ${badgeRemanejada} ${badgeEngenharia} ${badgeGrupo}</td>
             <td class="px-6 py-4"><div class="text-sm text-slate-200 font-medium">${emenda.bancada || '-'}</div><div class="text-xs text-slate-500">${emenda.vereador || '-'}</div></td>
-            <td class="px-6 py-4"><div class="text-sm font-medium text-slate-300" title="${emenda.beneficiario}">${(emenda.beneficiario || '-').length > 25 ? (emenda.beneficiario || '-').substring(0,25) + '...' : (emenda.beneficiario || '-')}</div><div class="text-xs text-slate-500 font-mono mt-0.5">${tipoExec} • <span class="text-blue-400 font-bold">${emenda.secretaria || 'Sem Sec.'}</span></div></td>
+            <td class="px-6 py-4"><div class="text-sm font-medium text-slate-300" title="${emenda.beneficiario}">${(emenda.beneficiario || '-').length > 25 ? (emenda.beneficiario || '-').substring(0,25) + '...' : (emenda.beneficiario || '-')}</div><div class="text-xs text-slate-500 font-mono mt-0.5">${tipoExec} • <span class="text-blue-400 font-bold">${emenda.secretaria || 'Sem Sec.'}</span><br><span class="text-[10px] text-slate-500">${window.PrismaEnquadramentos.rotuloDoRegistro(emenda)}</span></div></td>
             <td class="px-6 py-4 text-sm font-bold text-emerald-400 whitespace-nowrap">R$ ${(emenda.valor || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
             <td class="px-6 py-4 w-1/4">${progressHtml}</td>
             <td class="px-6 py-4 text-center"><div class="flex justify-center gap-2 flex-wrap">
@@ -652,7 +709,7 @@ function limparEFecharModal() {
     // --- DESTRAVAR EMENDA CONCORRENTE ---
     const elIdAtivo = document.getElementById('emenda_id');
     const btnSalvarAtivo = document.getElementById('btn-salvar');
-    if (elIdAtivo && elIdAtivo.value && btnSalvarAtivo && !btnSalvarAtivo.classList.contains('hidden')) {
+    if (elIdAtivo && elIdAtivo.value && emendaOriginalSendoEditada && CICLO.pertenceAoCiclo(emendaOriginalSendoEditada) && btnSalvarAtivo && !btnSalvarAtivo.classList.contains('hidden')) {
         updateDoc(doc(db, "emendas", elIdAtivo.value), { lockedBy: null, lockedAt: null }).catch(()=>{});
     }
 
@@ -899,11 +956,20 @@ if(tabelaCorpo) {
 }
 
 async function preencherModalEdicao(id, somenteLeitura = false) {
+    const registroLocal = dadosEmendasGlobais.find(e => e.id === id);
+    if (!registroLocal || !CICLO.pertenceAoCiclo(registroLocal)) {
+        showToast("Registro fora do ciclo selecionado (" + CICLO.rotulo + "). Troque o ciclo para acessá-lo.", "error");
+        return;
+    }
     if (!somenteLeitura) {
         try {
             const docSnap = await getDoc(doc(db, "emendas", id));
             if (docSnap.exists()) {
                 const data = docSnap.data();
+                if (!CICLO.pertenceAoCiclo(data)) {
+                    showToast("Registro fora do ciclo selecionado (" + CICLO.rotulo + ").", "error");
+                    return;
+                }
                 const usuarioAtual = auth.currentUser ? auth.currentUser.email : 'Admin';
                 
                 if (data.lockedBy && data.lockedBy !== usuarioAtual) {
@@ -963,7 +1029,9 @@ async function preencherModalEdicao(id, somenteLeitura = false) {
 
     const selSec = document.getElementById('sec_executora'); if(emenda.secretaria && selSec) selSec.value = emenda.secretaria;
     document.getElementById('beneficiario').value = emenda.beneficiario || '';
+    window.PrismaEnquadramentos.preencherSelect(document.getElementById('enquadramento'));
     document.getElementById('enquadramento').value = emenda.enquadramento || '';
+    if (emenda.enquadramento && document.getElementById('enquadramento').value !== emenda.enquadramento) { const op=document.createElement('option'); op.value=emenda.enquadramento; op.textContent=emenda.enquadramento+' (valor já cadastrado)'; document.getElementById('enquadramento').appendChild(op); document.getElementById('enquadramento').value=emenda.enquadramento; }
     document.getElementById('acao').value = emenda.acao || '';
     document.getElementById('dotacao').value = emenda.dotacao || '';
     document.getElementById('valor').value = emenda.valor || '';
@@ -1017,7 +1085,7 @@ async function preencherModalEdicao(id, somenteLeitura = false) {
 function inativarEmenda(id) {
     showConfirm("Tem certeza que deseja marcar esta emenda como Cancelada?", async () => {
         const emenda = dadosEmendasGlobais.find(e => e.id === id);
-        if(!emenda) return;
+        if(!emenda || !CICLO.pertenceAoCiclo(emenda)) { showToast("Registro fora do ciclo selecionado.", "error"); return; }
         const historico = emenda.historico_status || [];
         historico.push({ data: new Date().toISOString().split('T')[0], status: "Emenda CANCELADA", observacao: "Cancelada diretamente pelo painel", usuario: auth.currentUser ? auth.currentUser.email : 'Administrador' });
 
@@ -1039,6 +1107,7 @@ function excluirEmendaDefinitivamente(id) {
     showConfirm("EXCLUSÃO DEFINITIVA: Tem certeza que deseja apagar esta emenda e todo o seu histórico do banco de dados? Esta ação não pode ser desfeita.", async () => {
         try {
             const emendaExcluida = dadosEmendasGlobais.find(e => e.id === id);
+            if (!emendaExcluida || !CICLO.pertenceAoCiclo(emendaExcluida)) { showToast("Registro fora do ciclo selecionado.", "error"); return; }
             await deleteDoc(doc(db, "emendas", id));
             dadosEmendasGlobais = dadosEmendasGlobais.filter(e => e.id !== id);
             localStorage.setItem(CACHE_KEY, JSON.stringify(dadosEmendasGlobais));
@@ -1062,6 +1131,10 @@ if(btnSalvar) {
 
         const idEdicao = document.getElementById('emenda_id').value;
         const tipoExec = selTipoExecucao ? selTipoExecucao.value : "Direta";
+        if (idEdicao && (!emendaOriginalSendoEditada || !CICLO.pertenceAoCiclo(emendaOriginalSendoEditada))) {
+            showToast("Edição bloqueada: registro fora do ciclo selecionado.", "error"); return;
+        }
+        if (!window.PrismaEnquadramentos.confirmarSeIncoerente(document.getElementById('enquadramento').value, tipoExec)) return;
         
         const novaEmendaData = {
             numero_processo: document.getElementById('num_processo').value, 
@@ -1081,8 +1154,10 @@ if(btnSalvar) {
             projeto_engenharia: document.getElementById('projeto_engenharia').checked,
             data_atualizacao: new Date().toISOString(),
             lockedBy: null,
-            lockedAt: null
+            lockedAt: null,
+            ...window.PrismaEnquadramentos.camposParaSalvar(document.getElementById('enquadramento').value)
         };
+        Object.assign(novaEmendaData, CICLO.carimbar({}, idEdicao ? emendaOriginalSendoEditada : null));
 
         const btnNormalText = btnSalvar.innerHTML;
         btnSalvar.innerHTML = `<svg class="animate-spin inline-block w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Salvando...`;
@@ -1130,7 +1205,7 @@ if(btnSalvar) {
             // REPLICAR PARA GRUPO SE HOUVER
             if (emendaOriginalSendoEditada && emendaOriginalSendoEditada.grupo_id) {
                 const grupoId = emendaOriginalSendoEditada.grupo_id;
-                const siblings = dadosEmendasGlobais.filter(e => e.grupo_id === grupoId && e.id !== idEdicao);
+                const siblings = CICLO.filtrarDoCiclo(dadosEmendasGlobais).filter(e => e.grupo_id === grupoId && e.id !== idEdicao);
                 if (siblings.length > 0) {
                     const siblingPromises = siblings.map(sib => {
                         const updates = {
@@ -1262,12 +1337,16 @@ if (btnSalvarEtapas) {
 
         try {
             const configRef = doc(db, "configuracoes", "etapas");
-            await setDoc(configRef, {
-                direta: ETAPAS_DIRETA,
-                indireta: ETAPAS_INDIRETA,
+            const payloadEtapas = {
+                ciclos: { [CICLO.atual]: { direta: ETAPAS_DIRETA, indireta: ETAPAS_INDIRETA } },
                 data_ultima_alteracao: new Date().toISOString(),
                 usuario: auth.currentUser ? auth.currentUser.email : 'Administrador'
-            });
+            };
+            if (CICLO.atual === CICLO.PADRAO) {
+                payloadEtapas.direta = ETAPAS_DIRETA;
+                payloadEtapas.indireta = ETAPAS_INDIRETA;
+            }
+            await setDoc(configRef, payloadEtapas, { merge: true });
             
             showToast("Prazos e etapas atualizados com sucesso!", "success");
             fecharModalEtapas();
@@ -1316,7 +1395,7 @@ function verificarEExibirBoasVindas() {
     let atividadesDoUsuario = [];
     let atividadesGerais = [];
 
-    dadosEmendasGlobais.forEach(emenda => {
+    CICLO.filtrarDoCiclo(dadosEmendasGlobais).forEach(emenda => {
         const proc = emenda.numero_processo || emenda.numero_emenda || "Emenda";
         const ben = emenda.beneficiario || emenda.secretaria || "";
 
@@ -1457,9 +1536,9 @@ if (btnExportar) {
             return;
         }
         
-        let csv = "Processo;Emenda;Prioridade;Autor;Secretaria;Beneficiario;Valor (R$);Progresso Atual;Status Atual\n";
+        let csv = "Ciclo;Processo;Emenda;Prioridade;Autor;Secretaria;Beneficiario;EnquadramentoCodigo;Enquadramento;Valor (R$);Progresso Atual;Status Atual\n";
         
-        filtradosGlobais.forEach(e => {
+        CICLO.filtrarDoCiclo(filtradosGlobais).forEach(e => {
             const tipoExec = e.tipo_execucao || "Direta";
             const status = e.historico_status && e.historico_status.length > 0 ? e.historico_status[e.historico_status.length - 1].status : "Aguardando Início";
             const pct = getEtapaInfo(status, tipoExec).pct || 0;
@@ -1472,7 +1551,7 @@ if (btnExportar) {
             const ben = (e.beneficiario || '').replace(/;/g, ','); 
             const val = (e.valor || 0).toString().replace('.', ','); 
             
-            csv += `${numProc};${numEmen};${prio};${autor};${sec};${ben};${val};${pct}%;${status}\n`;
+            csv += `${CICLO.atual};${numProc};${numEmen};${prio};${autor};${sec};${ben};${window.PrismaEnquadramentos.codigoDoRegistro(e) || "NAO_INFORMADO"};${window.PrismaEnquadramentos.rotuloDoRegistro(e).replace(/;/g,",")};${val};${pct}%;${status}\n`;
         });
 
         const blob = new Blob(["\ufeff" + csv], { type: 'text/csv;charset=utf-8;' });
@@ -1480,7 +1559,7 @@ if (btnExportar) {
         const link = document.createElement("a");
         link.setAttribute("href", url);
         const dataHoje = new Date().toISOString().split('T')[0];
-        link.setAttribute("download", `Emendas_Exportadas_${dataHoje}.csv`);
+        link.setAttribute("download", `Emendas_${CICLO.atual}_${dataHoje}.csv`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -1498,8 +1577,9 @@ if(btnUnirEmendas) {
         }
         
         showConfirm(`Deseja unir estas ${selecionadasGlobais.size} emendas? Elas passarão a compartilhar o mesmo Histórico e Situação a partir de agora.`, async () => {
-            const arrayIds = Array.from(selecionadasGlobais);
-            const grupoId = "GRP_" + new Date().getTime();
+            const arrayIds = Array.from(selecionadasGlobais).filter(id => dadosEmendasGlobais.some(e => e.id === id && CICLO.pertenceAoCiclo(e)));
+            if (arrayIds.length < 2) { showToast("Seleção fora do ciclo selecionado.", "error"); return; }
+            const grupoId = "GRP_" + CICLO.atual + "_" + new Date().getTime();
             const btnNormal = btnUnirEmendas.innerHTML;
             btnUnirEmendas.innerHTML = "Unindo..."; btnUnirEmendas.disabled = true;
 
@@ -1536,7 +1616,7 @@ if(btnDesunir) {
     btnDesunir.addEventListener('click', () => {
         showConfirm("Deseja separar esta emenda do grupo? Ela voltará a ter atualizações independentes.", async () => {
             const idEdicao = document.getElementById('emenda_id').value;
-            if(!idEdicao) return;
+            if(!idEdicao || !emendaOriginalSendoEditada || !CICLO.pertenceAoCiclo(emendaOriginalSendoEditada)) return;
             
             try {
                 btnDesunir.disabled = true; 

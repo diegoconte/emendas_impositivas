@@ -100,6 +100,8 @@
             border: 1px solid rgba(16, 185, 129, 0.5);
         }
     </style>
+    <script src="ciclo.js"></script>
+    <script src="enquadramentos.js"></script>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-emerald-900 selection:text-emerald-200">
 
@@ -160,12 +162,7 @@
                     <!-- SELETOR DE ANO / EXERCÍCIO ORÇAMENTÁRIO -->
                     <div class="flex items-center gap-1.5 bg-[#12151b] border border-emerald-700/60 rounded-xl px-2.5 py-1.5 text-xs shadow-inner">
                         <span class="text-emerald-400 font-mono text-[11px] hidden sm:inline"><i class="fa-solid fa-calendar-days mr-1"></i>Exercício:</span>
-                        <select id="sel-exercicio-ano" onchange="alternarExercicioAno(this.value)" class="bg-transparent border-none text-emerald-300 font-black outline-none cursor-pointer text-xs pr-1 font-mono">
-                            <option value="2026" class="bg-[#0a0c0f] text-white">📅 2026 (Exercício Atual)</option>
-                            <option value="2025" class="bg-[#0a0c0f] text-white">📅 2025 (Ano Anterior)</option>
-                            <option value="2027" class="bg-[#0a0c0f] text-white">📅 2027 (Planejamento LOA)</option>
-                            <option value="TODOS" class="bg-[#0a0c0f] text-white">📅 Todos os Anos (Consolidado)</option>
-                        </select>
+                        <select id="sel-exercicio-ano" onchange="alternarExercicioAno(this.value)" class="bg-transparent border-none text-emerald-300 font-black outline-none cursor-pointer text-xs pr-1 font-mono"><option value="">Ciclo selecionado</option></select>
                     </div>
 
                     <div class="flex items-center gap-1.5 bg-[#12151b] border border-[#1f2530] rounded-xl px-2.5 py-1.5 text-xs">
@@ -504,24 +501,12 @@
 
                         <div>
                             <div class="flex justify-between items-center mb-1">
-                                <label class="text-[11px] font-semibold text-slate-300">Enquadramento Contábil (Lei 4.320/64) *</label>
+                                <label class="text-[11px] font-semibold text-slate-300">Enquadramento Contábil (MCASP) *</label>
                                 <button type="button" onclick="abrirModalGuiaContabil()" class="text-[10px] text-emerald-400 hover:underline">
                                     📖 Guia para Leigos
                                 </button>
                             </div>
-                            <select id="sel-enquadramento" onchange="atualizarAssistenteRubrica(); atualizarEstadoCamposObrigatorios(); executarAuditoriaPreditiva();" class="w-full p-2.5 bg-[#0a0c0f] border border-[#1f2530] rounded-xl text-xs text-white outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer campo-preenchido">
-                                <optgroup label="Execução Indireta (Repasses a Entidades / MROSC)">
-                                    <option value="3.3.50.43 - Subvenções Sociais">3.3.50.43 - Subvenções Sociais (Custeio Restrito: Saúde/Educ/Assis)</option>
-                                    <option value="3.3.50.41 - Contribuições Correntes">3.3.50.41 - Contribuições Correntes (Custeio Geral: Demais Áreas)</option>
-                                    <option value="4.4.50.42 - Auxílios de Capital">4.4.50.42 - Auxílios de Capital (Investimento/Bens em OSC)</option>
-                                </optgroup>
-                                <optgroup label="Execução Direta (Compras pela Prefeitura)">
-                                    <option value="3.3.90.30 - Material de Consumo">3.3.90.30 - Material de Consumo (Direta)</option>
-                                    <option value="3.3.90.39 - Serviços de Terceiros PJ">3.3.90.39 - Serviços de Terceiros PJ (Direta)</option>
-                                    <option value="4.4.90.52 - Equipamentos e Mat. Permanente">4.4.90.52 - Equipamentos e Mat. Permanente (Direta)</option>
-                                    <option value="4.4.90.51 - Obras e Instalações">4.4.90.51 - Obras e Instalações (Direta)</option>
-                                </optgroup>
-                            </select>
+                            <select id="sel-enquadramento" onchange="atualizarAssistenteRubrica(); atualizarEstadoCamposObrigatorios(); executarAuditoriaPreditiva();" class="w-full p-2.5 bg-[#0a0c0f] border border-[#1f2530] rounded-xl text-xs text-white outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer campo-preenchido"><option value="">Não informado / selecionar enquadramento (MCASP)</option></select>
                         </div>
                     </div>
 
@@ -867,7 +852,7 @@
 
                     <div>
                         <select id="filtro-ano-emendas-cad" onchange="aoMudarFiltroAnoTabela(this.value)" class="w-full p-1.5 bg-[#12151b] border border-[#1f2530] rounded-lg text-xs text-emerald-300 font-bold outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer font-mono">
-                            <option value="">Todos os Anos</option>
+                            <option value="">Ciclo selecionado</option>
                         </select>
                     </div>
 
@@ -1089,7 +1074,7 @@
 
                 <div class="p-4 rounded-xl bg-[#0a0c0f] border border-blue-900/50 space-y-2">
                     <div class="flex justify-between items-center">
-                        <strong class="text-blue-300 text-sm font-mono">3.3.50.41 - Contribuições Correntes</strong>
+                        <strong class="text-blue-300 text-sm font-mono">3.3.50.41 - Contribuições</strong>
                         <span class="text-[10px] bg-blue-950 text-blue-300 px-2 py-0.5 rounded border border-blue-800 font-bold">Custeio Geral</span>
                     </div>
                     <p class="text-slate-300 leading-relaxed">
@@ -1102,7 +1087,7 @@
 
                 <div class="p-4 rounded-xl bg-[#0a0c0f] border border-amber-900/50 space-y-2">
                     <div class="flex justify-between items-center">
-                        <strong class="text-amber-300 text-sm font-mono">4.4.50.42 - Auxílios de Capital</strong>
+                        <strong class="text-amber-300 text-sm font-mono">4.4.50.42 - Auxílios</strong>
                         <span class="text-[10px] bg-amber-950 text-amber-300 px-2 py-0.5 rounded border border-amber-800 font-bold">Investimento OSC</span>
                     </div>
                     <p class="text-slate-300 leading-relaxed">
@@ -1228,7 +1213,7 @@
         const db = firebase.firestore();
 
         const STORAGE_KEY_CADASTROS = "prisma_cadastros_base_v2";
-        const STORAGE_KEY_EMENDAS = "emendas_cache_v3";
+        const STORAGE_KEY_EMENDAS = window.PrismaCiclo.chave("emendas_cache_v4");
 
         // BASE LIMPA OFICIAL DE HORIZONTINA (9 vereadores e 4 bancadas)
         const BASE_PADRAO_HORIZONTINA = {
@@ -1260,37 +1245,14 @@
         let vereadorSimuladoAtivo = null; // null = Visão Administrador Geral
         let emendaIdEmEdicao = null; // null = Nova Proposição
         let emendaIdParaExcluir = null;
-        let anoExercicioAtivo = "2026"; // Ano orçamentário ativo para apuração de cotas
+        let anoExercicioAtivo = String(window.PrismaCiclo.anoExecucao); // derivado do ciclo selecionado
         window.sugestaoObjetoAjustadoLC210 = "";
 
         // FUNÇÕES DE IDENTIFICAÇÃO E GESTÃO DE EXERCÍCIO / ANO
         function extrairAnoEmenda(em) {
-            if (!em) return "2026";
-            if (em.ano && String(em.ano).trim()) return String(em.ano).trim();
-            if (em.exercicio && String(em.exercicio).trim()) return String(em.exercicio).trim();
-
-            if (em.numero_emenda) {
-                const match = String(em.numero_emenda).match(/\b(202[0-9])\b/);
-                if (match) return match[1];
-            }
-            if (em.numero_processo) {
-                const match = String(em.numero_processo).match(/\b(202[0-9])\b/);
-                if (match) return match[1];
-            }
-            if (em.data_cadastro) {
-                const match = String(em.data_cadastro).match(/^(\d{4})/);
-                if (match) return match[1];
-            }
-            if (em.data_atualizacao) {
-                const match = String(em.data_atualizacao).match(/^(\d{4})/);
-                if (match) return match[1];
-            }
-            if (em.historico_status && Array.isArray(em.historico_status) && em.historico_status.length > 0) {
-                const d = em.historico_status[0].data || "";
-                const match = String(d).match(/^(\d{4})/);
-                if (match) return match[1];
-            }
-            return "2026";
+            const ciclo = window.PrismaCiclo.cicloDoRegistro(em || {});
+            const info = window.PrismaCiclo.CICLOS.find(c => c.id === ciclo);
+            return info ? String(info.execucao) : String(window.PrismaCiclo.anoExecucao);
         }
         window.extrairAnoEmenda = extrairAnoEmenda;
 
@@ -1304,68 +1266,32 @@
         }
 
         function popularSeletorAnos() {
+            anoExercicioAtivo = String(window.PrismaCiclo.anoExecucao);
             const selNavbar = document.getElementById('sel-exercicio-ano');
             const selTabela = document.getElementById('filtro-ano-emendas-cad');
-            const anos = obterAnosDisponiveis();
-
-            if (selNavbar) {
-                let html = '';
-                anos.forEach(ano => {
-                    const rotulo = ano === "2026" 
-                        ? `📅 ${ano} (Exercício Atual)` 
-                        : (ano === "2027" ? `📅 ${ano} (Planejamento LOA)` : `📅 ${ano} (Ano Anterior)`);
-                    html += `<option value="${ano}" ${ano === anoExercicioAtivo ? 'selected' : ''}>${rotulo}</option>`;
-                });
-                html += `<option value="TODOS" ${anoExercicioAtivo === 'TODOS' ? 'selected' : ''}>📅 Todos os Anos (Consolidado)</option>`;
-                selNavbar.innerHTML = html;
-            }
-
-            if (selTabela) {
-                let htmlTab = `<option value="">Todos os Anos</option>`;
-                anos.forEach(ano => {
-                    htmlTab += `<option value="${ano}" ${ano === anoExercicioAtivo ? 'selected' : ''}>Ano ${ano}</option>`;
-                });
-                selTabela.innerHTML = htmlTab;
-            }
+            const rotulo = `📅 Ciclo ${window.PrismaCiclo.rotulo} • Execução ${anoExercicioAtivo}`;
+            if (selNavbar) selNavbar.innerHTML = `<option value="${anoExercicioAtivo}" selected>${rotulo}</option>`;
+            if (selTabela) selTabela.innerHTML = `<option value="${anoExercicioAtivo}" selected>${rotulo}</option>`;
         }
         window.popularSeletorAnos = popularSeletorAnos;
 
         function alternarExercicioAno(novoAno) {
-            anoExercicioAtivo = novoAno;
-
-            const selTabela = document.getElementById('filtro-ano-emendas-cad');
-            if (selTabela) {
-                selTabela.value = novoAno === "TODOS" ? "" : novoAno;
-            }
-
-            const inpNum = document.getElementById('inp-num-emenda');
-            if (inpNum && (!inpNum.value || inpNum.value.startsWith("___/"))) {
-                const anoSugerido = novoAno === "TODOS" ? "2026" : novoAno;
-                inpNum.placeholder = `Ex: 015/${anoSugerido}`;
-            }
-
+            // O exercício é derivado do ciclo global; trocar de ciclo recarrega a página.
+            anoExercicioAtivo = String(window.PrismaCiclo.anoExecucao);
+            popularSeletorAnos();
+            document.querySelectorAll('h3').forEach(el => { if (el.textContent.includes('Dados da Proposição Oficial')) el.innerHTML = '<i class="fa-solid fa-file-pen text-emerald-400"></i> Dados da Proposição Oficial (LOA ' + window.PrismaCiclo.anoExecucao + ' • Ciclo ' + window.PrismaCiclo.rotulo + ')'; });
+            const inpNumCiclo = document.getElementById('inp-num-emenda');
+            if (inpNumCiclo) inpNumCiclo.placeholder = 'Ex: 015/' + window.PrismaCiclo.anoIndicacao;
             recalcularConsumoComEmendasReais();
             popularSeletoresAutoresFormulario();
             atualizarMetricasDashboard();
             renderizarTabelaCotasGeral();
             renderizarTabelaEmendasCadastradas();
-
-            const textoMsg = novoAno === 'TODOS' 
-                ? 'Exibindo emendas consolidadas de todos os anos' 
-                : `Exercício orçamentário alterado para: ${novoAno}`;
-            mostrarToast(textoMsg);
         }
         window.alternarExercicioAno = alternarExercicioAno;
 
         function aoMudarFiltroAnoTabela(anoFiltro) {
-            if (anoFiltro && anoFiltro !== anoExercicioAtivo) {
-                anoExercicioAtivo = anoFiltro;
-                const selNavbar = document.getElementById('sel-exercicio-ano');
-                if (selNavbar) selNavbar.value = anoFiltro;
-                recalcularConsumoComEmendasReais();
-                atualizarMetricasDashboard();
-                renderizarTabelaCotasGeral();
-            }
+            popularSeletorAnos();
             filtrarTabelaEmendasCadastradas();
         }
         window.aoMudarFiltroAnoTabela = aoMudarFiltroAnoTabela;
@@ -1390,7 +1316,7 @@
                 const salvo = localStorage.getItem(STORAGE_KEY_EMENDAS);
                 if (salvo) {
                     const p = JSON.parse(salvo);
-                    if (Array.isArray(p)) return p;
+                    if (Array.isArray(p)) return window.PrismaCiclo.filtrarDoCiclo(p);
                 }
             } catch (e) {
                 console.warn("Falha ao ler emendas locais:", e);
@@ -1420,7 +1346,23 @@
         }
         window.mostrarToast = mostrarToast;
 
+        function aplicarParametrosExercicioCiclo() {
+            const dados = baseCentral.exercicios && baseCentral.exercicios[String(window.PrismaCiclo.anoExecucao)];
+            if (!dados) return;
+            const vereadores = baseCentral.vereadores || [];
+            const partidos = baseCentral.partidos || [];
+            if (dados.cotaIndividual) vereadores.forEach(v => { v.cotaIndividual = dados.cotaIndividual; });
+            if (dados.totalBancadas) {
+                const totalAssentos = vereadores.filter(v => v.status !== "Inativo").length || vereadores.length || 9;
+                partidos.forEach(part => {
+                    const membros = vereadores.filter(v => v.partidoId === part.id && v.status !== "Inativo").length;
+                    part.cotaBancada = dados.totalBancadas * (membros / totalAssentos);
+                });
+            }
+        }
+
         function recalcularConsumoComEmendasReais() {
+            aplicarParametrosExercicioCiclo();
             const vereadores = baseCentral.vereadores || [];
             const partidos = baseCentral.partidos || [];
 
@@ -1435,11 +1377,8 @@
                 p.emendasQtd = 0;
             });
 
-            // Filtra o consumo orçamentário apenas pelas emendas do exercício ativo (ou todas se selecionado "TODOS")
-            const emendasDoExercicio = listaEmendas.filter(em => {
-                if (anoExercicioAtivo === "TODOS") return true;
-                return extrairAnoEmenda(em) === anoExercicioAtivo;
-            });
+            // Consumo somente do ciclo selecionado
+const emendasDoExercicio = window.PrismaCiclo.filtrarDoCiclo(listaEmendas);
 
             emendasDoExercicio.forEach(em => {
                 const val = parseFloat(em.valor || 0);
@@ -1469,6 +1408,7 @@
         }
 
         async function sincronizarBaseComFirestore() {
+            await window.PrismaCiclo.pronto;
             try {
                 if (typeof db !== 'undefined' && db.collection) {
                     // 1. Busca configurações de cadastros
@@ -1488,10 +1428,8 @@
                         emendasNuvem.push({ id: docSnapRef.id, ...docSnapRef.data() });
                     });
 
-                    if (emendasNuvem.length > 0) {
-                        listaEmendas = emendasNuvem;
-                        localStorage.setItem(STORAGE_KEY_EMENDAS, JSON.stringify(emendasNuvem));
-                    }
+                    listaEmendas = window.PrismaCiclo.filtrarDoCiclo(emendasNuvem);
+                    localStorage.setItem(STORAGE_KEY_EMENDAS, JSON.stringify(listaEmendas));
 
                     popularSeletorAnos();
                     recalcularConsumoComEmendasReais();
@@ -1510,6 +1448,7 @@
 
         // SINCRONIA EM TEMPO REAL ENTRE ABAS E JANELAS
         window.addEventListener('storage', (e) => {
+            if (!window.PrismaCiclo.decisaoConcluida) return;
             if (e.key === STORAGE_KEY_CADASTROS || e.key === STORAGE_KEY_EMENDAS) {
                 baseCentral = carregarBaseCentral();
                 listaEmendas = carregarListaEmendasLocal();
@@ -1525,6 +1464,7 @@
         });
 
         window.addEventListener('focus', () => {
+            if (!window.PrismaCiclo.decisaoConcluida) return;
             baseCentral = carregarBaseCentral();
             listaEmendas = carregarListaEmendasLocal();
             popularSeletorAnos();
@@ -1539,7 +1479,8 @@
         });
 
         // INICIALIZAÇÃO DA PÁGINA
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
+            await window.PrismaCiclo.pronto;
             popularSeletorAnos();
             recalcularConsumoComEmendasReais();
             popularSeletorGabinetes();
@@ -1911,11 +1852,11 @@
                 if (ehHospital) {
                     beneficiario = "Hospital Beneficente Oswaldo Cruz (HBOC)";
                     tipoExecucao = "Indireta";
-                    enquadramento = "4.4.50.42 - Auxílios de Capital";
+                    enquadramento = "4.4.50.42 - Auxílios";
                 } else {
                     beneficiario = "Secretaria Municipal de Saúde (SMS)";
                     tipoExecucao = "Direta";
-                    enquadramento = "4.4.90.52 - Equipamentos e Mat. Permanente";
+                    enquadramento = "4.4.90.52 - Equipamentos e Material Permanente";
                 }
 
                 objetoFinal = "Aquisição e instalação de equipamento de diagnóstico por imagem (Raio-X digital) para modernização tecnológica e ampliação do atendimento de urgência e consultas eletivas pelo SUS.";
@@ -1926,7 +1867,7 @@
             } else if (ehClubeOuPrivado) {
                 secretaria = "SMECJL";
                 tipoExecucao = "Indireta";
-                enquadramento = "3.3.50.41 - Contribuições Correntes";
+                enquadramento = "3.3.50.41 - Contribuições";
                 exigeProjetoEngenharia = ehObraOuFisica;
                 densidadeInteresse = "Incompatível / Vedada";
                 diagnosticoInteresse = "Vício de Finalidade e Falta de Interesse Público Universal: Recursos públicos não podem ser aplicados em área de clube de futebol privado ou de acesso restrito a sócios (Art. 37 da CF/88 e Art. 3.4.1 do Decreto Municipal nº 5.730/2025).";
@@ -1959,7 +1900,7 @@
                 beneficiario = "APAE Horizontina";
                 tipoExecucao = "Indireta";
                 secretaria = "SMS";
-                enquadramento = "4.4.50.42 - Auxílios de Capital";
+                enquadramento = "4.4.50.42 - Auxílios";
                 exigeProjetoEngenharia = false;
                 eixoCoredeSugerido = "Eixo 02: Saúde, Inclusão Social e Qualidade de Vida Regional";
                 acaoPPASugerida = "Ação 2042 - Programa 0010 (Reabilitação Especializada e TEA)";
@@ -2019,14 +1960,14 @@
                 ];
 
                 const promptSistema = `Você é o Auditor Jurídico e Orçamentário da Câmara Municipal de Horizontina/RS.
-Sua base normativa é a Lei Complementar nº 210/2024, a Lei Federal nº 4.320/1964 e o Art. 77 da Lei Orgânica Municipal.
+Sua base normativa é a Lei Complementar nº 210/2024, a Lei Federal nº 4.320/1964, o MCASP e o Art. 77 da Lei Orgânica Municipal. Ciclo analisado: ${window.PrismaCiclo.atual} (indicação ${window.PrismaCiclo.anoIndicacao}, execução ${window.PrismaCiclo.anoExecucao}). Enquadramentos permitidos: ${window.PrismaEnquadramentos.combinacoes().map(i => i.rotulo).join('; ')}.
 Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido (sem comentários adicionais):
 {
   "valor": 50000.00,
   "beneficiario": "Nome da OSC ou Órgão",
   "tipo_execucao": "Direta" ou "Indireta",
   "secretaria": "SMS", "SMECJL", "SMILT", "SMDSH", "SMDE", "SMDR" ou "GABINETE",
-  "enquadramento": "3.3.50.43 - Subvenções Sociais", "3.3.50.41 - Contribuições Correntes", "4.4.50.42 - Auxílios de Capital", "3.3.90.30 - Material de Consumo", "4.4.90.52 - Equipamentos e Mat. Permanente" ou "4.4.90.51 - Obras e Instalações",
+  "enquadramento": "3.3.50.43 - Subvenções Sociais", "3.3.50.41 - Contribuições", "4.4.50.42 - Auxílios", "3.3.90.30 - Material de Consumo", "4.4.90.52 - Equipamentos e Material Permanente" ou "4.4.90.51 - Obras e Instalações",
   "projeto_engenharia": true ou false,
   "objeto": "Objeto estruturado com foco em serviço público",
   "linha_base": "Situação inicial",
@@ -2180,7 +2121,14 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
 
         function atualizarAssistenteRubrica() {
             const rubrica = document.getElementById('sel-enquadramento')?.value || "";
+            const itemCatalogo = window.PrismaEnquadramentos.buscar(rubrica);
             const tit = document.getElementById('assistente-rubrica-titulo');
+            const txtCatalogo = document.getElementById('assistente-rubrica-texto');
+            if (itemCatalogo && tit && txtCatalogo) {
+                tit.textContent = itemCatalogo.rotulo + ' • ' + itemCatalogo.natureza + ' • ' + itemCatalogo.tipo_execucao_derivado;
+                txtCatalogo.textContent = (itemCatalogo.orientacao_uso || '') + ' Fonte: MCASP (estrutura c.g.mm.ee.dd).';
+                return;
+            }
             const txt = document.getElementById('assistente-rubrica-texto');
             if (!tit || !txt) return;
 
@@ -2210,7 +2158,7 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
             const selPPA = document.getElementById('sel-ppa-acao-catalogo');
             if (!selPPA) return;
 
-            const ppa = baseCentral.ppa || [];
+            const ppa = (baseCentral.ppa || []).filter(item => !item.ciclo && !item.exercicio || window.PrismaCiclo.catalogoPertenceAoCiclo(item));
             if (ppa.length === 0) {
                 selPPA.innerHTML = `<option value="">Nenhuma ação do PPA cadastrada</option>`;
                 return;
@@ -2226,7 +2174,7 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
 
         function aoSelecionarAcaoPPACatalogo(acaoCodigo) {
             if (!acaoCodigo) return;
-            const ppa = baseCentral.ppa || [];
+            const ppa = (baseCentral.ppa || []).filter(item => !item.ciclo && !item.exercicio || window.PrismaCiclo.catalogoPertenceAoCiclo(item));
             const achou = ppa.find(a => a.acao === acaoCodigo);
             if (achou) {
                 document.getElementById('inp-ppa-acao').value = `${achou.acao} - Programa ${achou.programa} (${achou.acaoDesc})`;
@@ -2458,10 +2406,7 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
 
             recalcularConsumoComEmendasReais();
 
-            const emendasDoAno = listaEmendas.filter(em => {
-                if (anoExercicioAtivo === "TODOS") return true;
-                return extrairAnoEmenda(em) === anoExercicioAtivo;
-            });
+const emendasDoAno = window.PrismaCiclo.filtrarDoCiclo(listaEmendas);
 
             const totalQtd = emendasDoAno.length;
             const totalValor = emendasDoAno.reduce((acc, em) => acc + parseFloat(em.valor || 0), 0);
@@ -2482,7 +2427,7 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
             const elBancVal = document.getElementById('card-emendas-bancada-valor');
             const elSubQtd = document.getElementById('card-emendas-sub-qtd');
 
-            const rotuloAno = anoExercicioAtivo === "TODOS" ? "Consolidado Geral" : `Exercício ${anoExercicioAtivo}`;
+            const rotuloAno = `Ciclo ${window.PrismaCiclo.rotulo} • Exercício ${anoExercicioAtivo}`;
             if (elSubQtd) elSubQtd.textContent = `${rotuloAno} • Individuais + Bancadas`;
 
             if (elTotQtd) elTotQtd.textContent = totalQtd;
@@ -2506,7 +2451,7 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
             const tipoFiltro = (document.getElementById('filtro-tipo-emendas-cad')?.value || '');
             const secFiltro = (document.getElementById('filtro-sec-emendas-cad')?.value || '');
 
-            const filtradas = listaEmendas.filter(em => {
+            const filtradas = window.PrismaCiclo.filtrarDoCiclo(listaEmendas).filter(em => {
                 const anoDaEmenda = extrairAnoEmenda(em);
                 const isBancada = em.tipo_emenda === 'Bancada' || em.tipo === 'Bancada' || (em.vereador === "Nenhum (Emenda de Bancada)");
                 const tipoTexto = isBancada ? 'Bancada' : 'Individual';
@@ -2527,7 +2472,7 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
                     <tr>
                         <td colspan="7" class="p-8 text-center text-slate-500 font-mono text-xs space-y-2">
                             <span class="text-3xl block">📋</span>
-                            <p>Nenhuma emenda encontrada para o filtro selecionado (${anoFiltro ? `Ano ${anoFiltro}` : 'Todos os Anos'}).</p>
+                            <p>Nenhuma emenda encontrada para o filtro selecionado (Ciclo ${window.PrismaCiclo.rotulo}).</p>
                             <button type="button" onclick="iniciarNovaProposicao(); trocarAba('proposicao');" class="mt-2 px-3 py-1.5 rounded-xl bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold hover:bg-emerald-900 transition">
                                 + Lançar Nova Proposição Oficial
                             </button>
@@ -2631,9 +2576,14 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
                 autorNome = "Nenhum (Emenda de Bancada)";
             }
 
-            const anoParaSalvar = (anoExercicioAtivo && anoExercicioAtivo !== 'TODOS') 
-                ? anoExercicioAtivo 
-                : extrairAnoEmenda({ numero_emenda: numEmenda });
+            const registroEmEdicao = emendaIdEmEdicao ? listaEmendas.find(e => e.id === emendaIdEmEdicao) : null;
+            if (emendaIdEmEdicao && (!registroEmEdicao || !window.PrismaCiclo.pertenceAoCiclo(registroEmEdicao))) {
+                mostrarToast("Edição bloqueada: registro fora do ciclo selecionado.", "erro"); return;
+            }
+            const duplicada = window.PrismaCiclo.filtrarDoCiclo(listaEmendas).find(e => e.id !== emendaIdEmEdicao && String(e.numero_emenda || '').trim() === numEmenda);
+            if (duplicada) { mostrarToast("Já existe proposição com este número no ciclo " + window.PrismaCiclo.rotulo + ".", "erro"); return; }
+            if (!window.PrismaEnquadramentos.confirmarSeIncoerente(rubrica, tipoExec)) return;
+            const anoParaSalvar = String(window.PrismaCiclo.anoExecucao);
 
             const emendaPayload = {
                 numero_emenda: numEmenda,
@@ -2657,7 +2607,9 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
                 bancada: bancadaNome,
                 ano: anoParaSalvar,
                 exercicio: anoParaSalvar,
-                data_atualizacao: new Date().toISOString()
+                data_atualizacao: new Date().toISOString(),
+                ...window.PrismaEnquadramentos.camposParaSalvar(rubrica),
+                ...window.PrismaCiclo.carimbar({}, registroEmEdicao)
             };
 
             const btnSalvar = document.getElementById('btn-salvar-emenda-sistema');
@@ -2718,7 +2670,7 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
 
         function editarEmendaCadastrada(id) {
             const em = listaEmendas.find(e => e.id === id);
-            if (!em) return;
+            if (!em || !window.PrismaCiclo.pertenceAoCiclo(em)) { mostrarToast("Registro fora do ciclo selecionado.", "erro"); return; }
 
             emendaIdEmEdicao = id;
 
@@ -2728,7 +2680,9 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
             document.getElementById('inp-beneficiario').value = em.beneficiario || '';
             document.getElementById('sel-tipo-execucao').value = em.tipo_execucao || 'Indireta';
             document.getElementById('sel-secretaria').value = em.secretaria || 'SMS';
-            document.getElementById('sel-enquadramento').value = em.enquadramento || '3.3.50.43 - Subvenções Sociais';
+            window.PrismaEnquadramentos.preencherSelect(document.getElementById('sel-enquadramento'));
+            document.getElementById('sel-enquadramento').value = em.enquadramento || '';
+            if (em.enquadramento && document.getElementById('sel-enquadramento').value !== em.enquadramento) { const op=document.createElement('option'); op.value=em.enquadramento; op.textContent=em.enquadramento+' (valor já cadastrado)'; document.getElementById('sel-enquadramento').appendChild(op); document.getElementById('sel-enquadramento').value=em.enquadramento; }
             document.getElementById('chk-projeto-engenharia').checked = !!em.projeto_engenharia;
             document.getElementById('inp-objeto').value = em.objeto || '';
             document.getElementById('inp-linha-base').value = em.linha_base || '';
@@ -2785,7 +2739,7 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
 
         function solicitarExclusaoEmenda(id) {
             const em = listaEmendas.find(e => e.id === id);
-            if (!em) return;
+            if (!em || !window.PrismaCiclo.pertenceAoCiclo(em)) { mostrarToast("Registro fora do ciclo selecionado.", "erro"); return; }
 
             emendaIdParaExcluir = id;
             document.getElementById('modal-excluir-num').textContent = em.numero_emenda || '___/2026';
@@ -2805,7 +2759,8 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
 
         async function executarExclusaoConfirmada() {
             const id = emendaIdParaExcluir;
-            if (!id) return;
+            const registroExcluir = listaEmendas.find(e => e.id === id);
+            if (!id || !registroExcluir || !window.PrismaCiclo.pertenceAoCiclo(registroExcluir)) return;
 
             try {
                 if (typeof db !== 'undefined' && db.collection) {
@@ -2842,7 +2797,7 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
 
         function carregarMinutaDeEmenda(id) {
             const em = listaEmendas.find(e => e.id === id);
-            if (!em) return;
+            if (!em || !window.PrismaCiclo.pertenceAoCiclo(em)) { mostrarToast("Registro fora do ciclo selecionado.", "erro"); return; }
 
             editarEmendaCadastrada(id);
             abrirModalMinutaOficial();
@@ -3142,7 +3097,7 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
             const valor = parseFloat(document.getElementById('inp-valor').value || 0);
             const beneficiario = document.getElementById('inp-beneficiario').value.trim();
             const objeto = document.getElementById('inp-objeto').value.trim();
-            const numEmenda = document.getElementById('inp-num-emenda').value.trim() || '___/2026';
+            const numEmenda = document.getElementById('inp-num-emenda').value.trim() || ('___/' + window.PrismaCiclo.anoIndicacao);
             const prioridade = document.getElementById('sel-prioridade').value;
             const tipoExec = document.getElementById('sel-tipo-execucao').value;
             const secretaria = document.getElementById('sel-secretaria').value;
@@ -3176,7 +3131,7 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
                         <tr><td class="p-2 border border-slate-400 font-semibold">Beneficiário Indicado:</td><td class="p-2 border border-slate-400">${beneficiario}</td></tr>
                         <tr><td class="p-2 border border-slate-400 font-semibold">Tipo de Execução:</td><td class="p-2 border border-slate-400">${tipoExec === 'Indireta' ? 'Indireta (MROSC - Lei Federal nº 13.019/2014)' : 'Direta (Órgão da Prefeitura Municipal)'}</td></tr>
                         <tr><td class="p-2 border border-slate-400 font-semibold">Secretaria Gestora:</td><td class="p-2 border border-slate-400">${secretaria}</td></tr>
-                        <tr><td class="p-2 border border-slate-400 font-semibold">Enquadramento Contábil:</td><td class="p-2 border border-slate-400 font-mono">${rubrica}</td></tr>
+                        <tr><td class="p-2 border border-slate-400 font-semibold">Ciclo:</td><td class="p-2 border border-slate-400">${window.PrismaCiclo.rotulo} (${window.PrismaCiclo.atual})</td></tr><tr><td class="p-2 border border-slate-400 font-semibold">Enquadramento Contábil (MCASP):</td><td class="p-2 border border-slate-400 font-mono">${rubrica}</td></tr>
                         <tr><td class="p-2 border border-slate-400 font-semibold">Prioridade da Indicação:</td><td class="p-2 border border-slate-400">${prioridade}</td></tr>
                     </table>
 
@@ -3244,7 +3199,7 @@ Analise a proposição parlamentar e retorne ESTRITAMENTE um objeto JSON válido
             const link = document.createElement('a');
             link.href = url;
             const num = document.getElementById('inp-num-emenda').value.replace(/[^0-9a-zA-Z]/g, '_') || '001';
-            link.download = `Minuta_Emenda_${num}_${new Date().getTime()}.doc`;
+            link.download = `Minuta_Emenda_${window.PrismaCiclo.atual}_${num}_${new Date().getTime()}.doc`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);

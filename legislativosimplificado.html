@@ -62,6 +62,8 @@
             table, th, td { border-color: #000000 !important; color: #000000 !important; }
         }
     </style>
+    <script src="ciclo.js"></script>
+    <script src="enquadramentos.js"></script>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-emerald-900 selection:text-emerald-200">
 
@@ -886,7 +888,7 @@
         const db = firebase.firestore();
 
         const STORAGE_KEY_CADASTROS = "prisma_cadastros_base_v2";
-        const STORAGE_KEY_EMENDAS = "emendas_cache_v3";
+        const STORAGE_KEY_EMENDAS = window.PrismaCiclo.chave("emendas_cache_v4");
 
         // BASE ESTRUTURAL LIMPA (SEM EXEMPLOS PRÉ-PREENCHIDOS)
         const BASE_PADRAO_HORIZONTINA = {
@@ -940,7 +942,7 @@
                 const s = localStorage.getItem(STORAGE_KEY_EMENDAS);
                 if (s) {
                     const p = JSON.parse(s);
-                    if (Array.isArray(p)) return p;
+                    if (Array.isArray(p)) return window.PrismaCiclo.filtrarDoCiclo(p);
                 }
             } catch(e) {}
             return [];
@@ -1132,16 +1134,15 @@
         }
 
         async function sincronizarComFirestore() {
+            await window.PrismaCiclo.pronto;
             try {
                 if (typeof db !== 'undefined') {
                     const docSnap = await db.collection("configuracoes").doc("base_cadastros").get();
                     if (docSnap.exists) {
                         const d = docSnap.data();
                         if (d) {
-                            if (Array.isArray(d.entidades)) baseCentral.entidades = d.entidades;
-                            if (Array.isArray(d.ppa)) baseCentral.ppa = d.ppa;
-                            if (Array.isArray(d.dotacoes)) baseCentral.dotacoes = d.dotacoes;
-                            if (Array.isArray(d.secretarias)) baseCentral.secretarias = d.secretarias;
+                            // Catálogo compartilhado inteiro da nuvem; nunca regrava base local velha por cima.
+                            baseCentral = { ...baseCentral, ...d };
                             localStorage.setItem(STORAGE_KEY_CADASTROS, JSON.stringify(baseCentral));
                         }
                     }
@@ -1151,8 +1152,8 @@
                     snapEmendas.forEach(docSnapRef => {
                         ems.push({ id: docSnapRef.id, ...docSnapRef.data() });
                     });
-                    listaEmendas = ems;
-                    localStorage.setItem(STORAGE_KEY_EMENDAS, JSON.stringify(ems));
+                    listaEmendas = window.PrismaCiclo.filtrarDoCiclo(ems);
+                    localStorage.setItem(STORAGE_KEY_EMENDAS, JSON.stringify(listaEmendas));
 
                     popularSelectSecretarias();
                     popularSelectEntidadesCatalogo();
@@ -1281,7 +1282,7 @@
         }
 
         function obterPromptSistemaAuditor() {
-            return `Você é o Auditor Jurídico-Contábil Estrito e Incorruptível da Câmara Municipal de Horizontina/RS.
+            return `Você é o Auditor Jurídico-Contábil Estrito e Incorruptível da Câmara Municipal de Horizontina/RS. Ciclo analisado: ${window.PrismaCiclo.atual} (indicação ${window.PrismaCiclo.anoIndicacao}, execução ${window.PrismaCiclo.anoExecucao}); enquadramentos MCASP permitidos: ${window.PrismaEnquadramentos.combinacoes().map(i => i.rotulo).join('; ')}.
 Sua postura é CÉTICA, RIGOROSA, TÉCNICA e IMPLACÁVEL contra qualquer desvio de finalidade, gasto recreativo, falta de interesse público ou erro de enquadramento.
 
 DIRETRIZ INVIOLÁVEL DE SEGURANÇA E ANTI-MANIPULAÇÃO:
@@ -1323,7 +1324,7 @@ Responda ESTRITAMENTE em formato JSON:
   "beneficiario": "Nome sugerido da entidade ou secretaria",
   "tipo_execucao": "Indireta" ou "Direta",
   "secretaria": "SMS", "SMECJL", "SMILT", "SMDSH", "SMDE", "SMDR", "SEPLAG" ou "GABINETE",
-  "rubrica_sugerida": "3.3.50.41 - Contribuições Correntes", "3.3.50.43 - Subvenções Sociais", "4.4.50.42 - Auxílios de Capital", "4.4.90.51 - Obras e Instalações" ou "Incompatível",
+  "rubrica_sugerida": "3.3.50.41 - Contribuições", "3.3.50.43 - Subvenções Sociais", "4.4.50.42 - Auxílios", "4.4.90.51 - Obras e Instalações" ou "Incompatível",
   "justificativa_sugerida": "Redação formal demonstrando interesse público continuado ou instruções de reestruturação necessária",
   "objetivo_especifico": "Objetivo técnico mensurável",
   "exige_engenharia": true ou false
@@ -1428,7 +1429,8 @@ Responda ESTRITAMENTE em formato JSON:
             renderizarRespostaAuditorNoChat(analise);
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
+            await window.PrismaCiclo.pronto;
             popularSeletorParlamentares();
             popularSelectSecretarias();
             popularSelectEntidadesCatalogo();
@@ -1646,7 +1648,7 @@ Responda ESTRITAMENTE em formato JSON:
                     beneficiario: "Hospital Beneficente Oswaldo Cruz (HBOC)",
                     secretaria: "SMS",
                     tipo_execucao: "Indireta",
-                    rubrica_sugerida: "4.4.50.42 - Auxílios de Capital",
+                    rubrica_sugerida: "4.4.50.42 - Auxílios",
                     justificativa_sugerida: "Modernização tecnológica e ampliação do atendimento gratuito e universal aos pacientes do SUS no município de Horizontina.",
                     objetivo_especifico: "Aquisição de equipamentos hospitalares para ampliação da capacidade diagnóstica e de exames pelo SUS.",
                     exige_engenharia: false
@@ -1662,7 +1664,7 @@ Responda ESTRITAMENTE em formato JSON:
                     beneficiario: "APAE - Associação de Pais e Amigos dos Excepcionais",
                     secretaria: "SMS",
                     tipo_execucao: "Indireta",
-                    rubrica_sugerida: "4.4.50.42 - Auxílios de Capital",
+                    rubrica_sugerida: "4.4.50.42 - Auxílios",
                     justificativa_sugerida: "Fortalecimento dos serviços especializados de reabilitação e estimulação continuada de pessoas neuroatípicas no espectro autista.",
                     objetivo_especifico: "Aquisição de equipamentos de tecnologia assistiva para sala de estimulação sensorial.",
                     exige_engenharia: false
@@ -1703,24 +1705,14 @@ Responda ESTRITAMENTE em formato JSON:
         function aoAlternarTipoExecucao(tipo) {
             const selRub = document.getElementById('sel-passo-enquadramento');
             const lblBen = document.getElementById('lbl-beneficiario-titulo');
-
-            if (tipo === "Indireta") {
-                selRub.innerHTML = `
-                    <option value="">Selecione o elemento de despesa da entidade...</option>
-                    <option value="3.3.50.41 - Contribuições Correntes">3.3.50.41 - Contribuições Correntes (Custeio geral: Esporte, Cultura, Agricultura, etc.)</option>
-                    <option value="3.3.50.43 - Subvenções Sociais">3.3.50.43 - Subvenções Sociais (Custeio restrito: Saúde, Educação ou Assistência)</option>
-                    <option value="4.4.50.42 - Auxílios de Capital">4.4.50.42 - Auxílios de Capital (Bens duráveis, veículos, máquinas ou reforma em OSC)</option>
-                `;
-                lblBen.textContent = "Beneficiário Completo (Entidade / Associação sem fins lucrativos e CNPJ) *";
-            } else if (tipo === "Direta") {
-                selRub.innerHTML = `
-                    <option value="">Selecione o elemento de despesa da Prefeitura...</option>
-                    <option value="3.3.90.30 - Material de Consumo">3.3.90.30 - Material de Consumo (Remédios, peças, combustível, etc.)</option>
-                    <option value="3.3.90.39 - Serviços de Terceiros PJ">3.3.90.39 - Serviços de Terceiros PJ (Contratações de serviços)</option>
-                    <option value="4.4.90.52 - Equipamentos e Mat. Permanente">4.4.90.52 - Equipamentos e Mat. Permanente (Bens comprados pela prefeitura)</option>
-                    <option value="4.4.90.51 - Obras e Instalações">4.4.90.51 - Obras e Instalações (Construções e pavimentações licitadas)</option>
-                `;
-                lblBen.textContent = "Beneficiário Completo (Secretaria Municipal / Órgão Executante) *";
+            if (tipo === "Indireta" || tipo === "Direta") {
+                window.PrismaEnquadramentos.preencherSelect(selRub, {
+                    tipoExecucao: tipo,
+                    placeholder: tipo === "Indireta" ? "Selecione o elemento de despesa da entidade (MCASP)..." : "Selecione o elemento de despesa da Prefeitura (MCASP)..."
+                });
+                lblBen.textContent = tipo === "Indireta"
+                    ? "Beneficiário Completo (Entidade / Associação sem fins lucrativos e CNPJ) *"
+                    : "Beneficiário Completo (Secretaria Municipal / Órgão Executante) *";
             } else {
                 selRub.innerHTML = `<option value="">Selecione o tipo de execução primeiro...</option>`;
             }
@@ -1764,7 +1756,7 @@ Responda ESTRITAMENTE em formato JSON:
         function filtrarAcoesPPA(sec) {
             const selPPA = document.getElementById('sel-passo-acao-ppa');
             if (!selPPA) return;
-            const ppas = (baseCentral.ppa || []).filter(p => !sec || p.secretaria === sec);
+            const ppas = (baseCentral.ppa || []).filter(p => (!p.ciclo && !p.exercicio || window.PrismaCiclo.catalogoPertenceAoCiclo(p)) && (!sec || p.secretaria === sec));
             let html = `<option value="">Selecione a Ação do PPA (${ppas.length} cadastradas)...</option>`;
             ppas.forEach(p => {
                 html += `<option value="${p.acao}">Ação ${p.acao} - Programa ${p.programaCod || p.programa || ''} (${(p.acaoDesc || '').substring(0, 50)}...)</option>`;
@@ -1791,7 +1783,7 @@ Responda ESTRITAMENTE em formato JSON:
                 return;
             }
 
-            const dots = (baseCentral.dotacoes || []).filter(d => {
+            const dots = window.PrismaCiclo.filtrarCatalogoDoCiclo(baseCentral.dotacoes || []).filter(d => {
                 const passaSec = d.secretaria === sec;
                 const passaAcao = d.acao === acao;
                 const passaTipo = !tipo || d.tipo === tipo;
@@ -1821,7 +1813,7 @@ Responda ESTRITAMENTE em formato JSON:
             const dotId = document.getElementById('sel-passo-dotacao-suplementada')?.value;
 
             const ppaItem = (baseCentral.ppa || []).find(p => p.acao === acaoCod);
-            const dotItem = (baseCentral.dotacoes || []).find(d => d.id === dotId);
+            const dotItem = window.PrismaCiclo.filtrarCatalogoDoCiclo(baseCentral.dotacoes || []).find(d => d.id === dotId);
 
             document.getElementById('lbl-quadro-orgao').textContent = ppaItem ? `${ppaItem.orgaoCod || ''} ${ppaItem.orgaoNome || ''}`.trim() : "-";
             document.getElementById('lbl-quadro-unidade').textContent = ppaItem ? `${ppaItem.unidadeCod || ''} ${ppaItem.unidadeNome || ''}`.trim() : "-";
@@ -1848,7 +1840,7 @@ Responda ESTRITAMENTE em formato JSON:
         function popularSelectDotacoesReducao() {
             const selRed = document.getElementById('sel-passo-dotacao-reducao');
             if (!selRed) return;
-            const dots = baseCentral.dotacoes || [];
+            const dots = window.PrismaCiclo.filtrarCatalogoDoCiclo(baseCentral.dotacoes || []);
             let html = `<option value="">Selecione a Dotação de Redução Disponível...</option>`;
             dots.forEach(d => {
                 if (d.podeAnular) {
@@ -1862,7 +1854,7 @@ Responda ESTRITAMENTE em formato JSON:
         function aoSelecionarDotacaoReducao(idDot) {
             const box = document.getElementById('box-status-reducao');
             const txt = document.getElementById('txt-status-reducao');
-            const dots = baseCentral.dotacoes || [];
+            const dots = window.PrismaCiclo.filtrarCatalogoDoCiclo(baseCentral.dotacoes || []);
             const achou = dots.find(d => d.id === idDot);
 
             if (!achou) {
@@ -1896,6 +1888,11 @@ Responda ESTRITAMENTE em formato JSON:
 
         function atualizarExplicacaoRubrica(rubrica) {
             const card = document.getElementById('card-didatico-rubrica');
+            const itemCatalogo = window.PrismaEnquadramentos.buscar(rubrica);
+            if (itemCatalogo && card) {
+                card.innerHTML = `<strong class="text-emerald-400">${itemCatalogo.rotulo}</strong><p class="text-slate-400 text-[11px] leading-relaxed">${itemCatalogo.orientacao_uso || ''} Natureza ${itemCatalogo.natureza}; execução derivada ${itemCatalogo.tipo_execucao_derivado}. Fonte: MCASP.</p>`;
+                return;
+            }
             if (rubrica.includes("3.3.50.41")) {
                 card.innerHTML = `
                     <b class="text-amber-400 block font-bold">3.3.50.41 • Contribuições Correntes (Custeio Geral):</b>
@@ -1945,6 +1942,7 @@ Responda ESTRITAMENTE em formato JSON:
                 tipo_execucao: document.getElementById('sel-passo-tipo-execucao').value,
                 secretaria: document.getElementById('sel-passo-secretaria').value,
                 rubrica: document.getElementById('sel-passo-enquadramento').value,
+                ciclo: window.PrismaCiclo.atual,
                 acao_ppa: document.getElementById('sel-passo-acao-ppa').value,
                 dotacao_suplementada: document.getElementById('sel-passo-dotacao-suplementada').value,
                 dotacao_reducao: document.getElementById('sel-passo-dotacao-reducao').value,
@@ -2234,14 +2232,19 @@ Responda ESTRITAMENTE em formato JSON:
                 return;
             }
 
+            const registroEmEdicao = emendaIdEmEdicao ? listaEmendas.find(e => e.id === emendaIdEmEdicao) : null;
+            if (emendaIdEmEdicao && (!registroEmEdicao || !window.PrismaCiclo.pertenceAoCiclo(registroEmEdicao))) {
+                mostrarToast("Edição bloqueada: registro fora do ciclo selecionado.", "erro"); return;
+            }
+            if (!window.PrismaEnquadramentos.confirmarSeIncoerente(rubrica, tipoExec)) return;
             if (!num || !pl || val <= 0 || !ben || !just || !obj) {
                 mostrarToast("Preencha todos os campos obrigatórios antes de gerar a minuta oficial.", "erro");
                 return;
             }
 
             const ppaItem = (baseCentral.ppa || []).find(p => p.acao === acaoPPA) || {};
-            const dotSupl = (baseCentral.dotacoes || []).find(d => d.id === dotSuplId) || {};
-            const dotRed = (baseCentral.dotacoes || []).find(d => d.id === dotRedId) || {};
+            const dotSupl = window.PrismaCiclo.filtrarCatalogoDoCiclo(baseCentral.dotacoes || []).find(d => d.id === dotSuplId) || {};
+            const dotRed = window.PrismaCiclo.filtrarCatalogoDoCiclo(baseCentral.dotacoes || []).find(d => d.id === dotRedId) || {};
 
             const emendaObj = {
                 numero_emenda: num,
@@ -2265,8 +2268,9 @@ Responda ESTRITAMENTE em formato JSON:
                 autor: autorAtivo.tipo === "INDIVIDUAL" ? autorAtivo.nome : autorAtivo.bancada,
                 bancada: autorAtivo.bancada,
                 partidoSigla: autorAtivo.partidoSigla || "PDT",
-                ano: "2026",
                 data_atualizacao: new Date().toISOString(),
+                ...window.PrismaEnquadramentos.camposParaSalvar(rubrica),
+                ...window.PrismaCiclo.carimbar({}, registroEmEdicao),
                 ppa_dados: ppaItem,
                 supl_dados: dotSupl,
                 red_dados: dotRed
@@ -2319,7 +2323,7 @@ Responda ESTRITAMENTE em formato JSON:
                         <h3 style="font-size: 11pt; margin: 2px 0 6px 0; color: #333;">Rio Grande do Sul</h3>
                         <h1 style="font-size: 13pt; font-weight: bold; margin: 6px 0 2px 0; text-transform: uppercase;">EMENDA ORÇAMENTÁRIA IMPOSITIVA N.º ${em.numero_emenda}</h1>
                         <p style="font-size: 9pt; font-weight: bold; margin: 0; text-transform: uppercase;">FORMULÁRIO PARA A APRESENTAÇÃO DE EMENDAS AOS QUADROS ORÇAMENTÁRIOS</p>
-                        <p style="font-size: 10pt; font-weight: bold; margin: 4px 0 0 0;">${em.projeto_lei || 'Projeto de Lei nº 81/2025'}</p>
+                        <p style="font-size: 10pt; font-weight: bold; margin: 4px 0 0 0;">${em.projeto_lei || ('PLOA ' + window.PrismaCiclo.anoExecucao)}</p>
                     </div>
 
                     <!-- QUADRO 1: IDENTIFICAÇÃO E BENEFICIÁRIO -->
@@ -2497,7 +2501,7 @@ Responda ESTRITAMENTE em formato JSON:
             const a = document.createElement('a');
             a.href = url;
             const num = document.getElementById('inp-passo-numero').value.replace(/[^0-9a-zA-Z]/g, '_') || '050';
-            a.download = `EMENDA_IMPOSITIVA_${num}_HORIZONTINA.doc`;
+            a.download = `EMENDA_IMPOSITIVA_${window.PrismaCiclo.atual}_${num}_HORIZONTINA.doc`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -2519,11 +2523,11 @@ Responda ESTRITAMENTE em formato JSON:
                 return;
             }
 
-            const emendasDoAutor = listaEmendas.filter(em => {
+            const emendasDoAutor = window.PrismaCiclo.filtrarDoCiclo(listaEmendas).filter(em => {
                 if (autorAtivo.tipo === "INDIVIDUAL") {
                     return em.vereador === autorAtivo.nome || (em.autor && em.autor.includes(autorAtivo.nome));
                 } else {
-                    return em.bancada === autorAtivo.bancada || em.tipo_emenda === "BANCADA";
+                    return em.bancada === autorAtivo.bancada;
                 }
             });
 
@@ -2545,7 +2549,7 @@ Responda ESTRITAMENTE em formato JSON:
             tbody.innerHTML = emendasDoAutor.map(em => `
                 <tr class="hover:bg-[#070809] transition">
                     <td class="p-3 font-bold text-white">${em.numero_emenda}</td>
-                    <td class="p-3 text-slate-400 font-mono text-[11px]">${em.projeto_lei || 'PLOA'}</td>
+                    <td class="p-3 text-slate-400 font-mono text-[11px]">${em.projeto_lei || ('PLOA ' + window.PrismaCiclo.anoExecucao)}</td>
                     <td class="p-3 text-slate-200 truncate max-w-[180px]" title="${em.beneficiario}">${em.beneficiario}</td>
                     <td class="p-3 text-right font-bold text-emerald-400">${formatarMoeda(em.valor)}</td>
                     <td class="p-3">
@@ -2573,14 +2577,14 @@ Responda ESTRITAMENTE em formato JSON:
 
         function carregarMinutaSalva(id) {
             const em = listaEmendas.find(e => e.id === id);
-            if (!em) return;
+            if (!em || !window.PrismaCiclo.pertenceAoCiclo(em)) { mostrarToast("Registro fora do ciclo selecionado.", "erro"); return; }
             montarMinutaOficialA4(em);
             document.getElementById('modal-minuta-final').classList.remove('hidden');
         }
 
         function editarEmendaSalva(id) {
             const em = listaEmendas.find(e => e.id === id);
-            if (!em) return;
+            if (!em || !window.PrismaCiclo.pertenceAoCiclo(em)) { mostrarToast("Registro fora do ciclo selecionado.", "erro"); return; }
 
             emendaIdEmEdicao = id;
             document.getElementById('inp-passo-numero').value = em.numero_emenda || '';
@@ -2613,7 +2617,7 @@ Responda ESTRITAMENTE em formato JSON:
 
         async function excluirEmendaSalva(id) {
             const em = listaEmendas.find(e => e.id === id);
-            if (!em) return;
+            if (!em || !window.PrismaCiclo.pertenceAoCiclo(em)) { mostrarToast("Registro fora do ciclo selecionado.", "erro"); return; }
 
             // Substitui confirm nativo por exclusão direta com aviso de sucesso
             try {

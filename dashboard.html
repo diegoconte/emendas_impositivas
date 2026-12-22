@@ -19,6 +19,8 @@
         /* Indica que o canvas (gráfico) é clicável */
         canvas { cursor: pointer; } 
     </style>
+    <script src="ciclo.js"></script>
+    <script src="enquadramentos.js"></script>
 </head>
 <body class="bg-slate-900 min-h-screen text-slate-100 flex flex-col">
 
@@ -178,6 +180,12 @@
             if (elements.length === 0) return; // Clicou no fundo branco, ignorar
             
             let labelClicada = chart.data.labels[elements[0].index];
+            const codigoEnq = window.PrismaEnquadramentos.normalizarCodigo(labelClicada);
+            if (codigoEnq || labelClicada === 'Não informado') {
+                localStorage.setItem(window.PrismaCiclo.chave('filtro_enquadramento_pendente'), codigoEnq || 'NAO_INFORMADO');
+                window.location.href = window.PrismaCiclo.urlPara('admin.html');
+                return;
+            }
             
             if (tipo === 'status') {
                 if (labelClicada === 'Atrasada') labelClicada = 'Atrasada';
@@ -185,13 +193,13 @@
                 else if (labelClicada === 'Cancelada') labelClicada = 'Cancelada';
                 else if (labelClicada === 'No Prazo') labelClicada = 'Em Andamento';
                 
-                localStorage.setItem('filtro_status_pendente', labelClicada);
+                localStorage.setItem(window.PrismaCiclo.chave('filtro_status_pendente'), labelClicada);
             } else {
-                localStorage.setItem('filtro_busca_pendente', labelClicada);
+                localStorage.setItem(window.PrismaCiclo.chave('filtro_busca_pendente'), labelClicada);
             }
             
             // Redireciona de volta para a tela Admin para aplicar o filtro visualmente na tabela
-            window.location.href = 'admin.html'; 
+            window.location.href = window.PrismaCiclo.urlPara('admin.html'); 
         };
 
         let graficosInstanciados = {};
@@ -236,8 +244,8 @@
         }
 
         // --- 3. RENDERIZAÇÃO DOS GRÁFICOS ---
-        function renderizarDashboard(dados) {
-            if(!dados || dados.length === 0) return;
+        function renderizarDashboard(dadosBrutos) {
+            const dados = window.PrismaCiclo.filtrarDoCiclo(dadosBrutos || []);
             
             let cGeral = { NoPrazo: 0, Atrasada: 0, Concluida: 0, Cancelada: 0 }; 
             let cTipo = { Direta: 0, Indireta: 0 }; 
@@ -275,7 +283,7 @@
                 cAut[autor] = (cAut[autor] || 0) + 1; vAut[autor] = (vAut[autor] || 0) + valor;
                 
                 const pri = e.prioridade ? e.prioridade.split(' ')[0] : "S/P"; cPri[pri] = (cPri[pri] || 0) + 1;
-                const cont = e.enquadramento || "N/C"; cCont[cont] = (cCont[cont] || 0) + 1;
+                const cont = window.PrismaEnquadramentos.rotuloDoRegistro(e); cCont[cont] = (cCont[cont] || 0) + 1;
                 const ben = e.beneficiario || "Desconhecido"; topBen[ben] = (topBen[ben] || 0) + valor;
 
                 if (e.historico_status && e.historico_status.length > 0) {
@@ -365,7 +373,7 @@
                 atrasadasList.sort((a,b)=>{ let da = a.historico_status && a.historico_status.length>0 ? new Date(a.historico_status[a.historico_status.length-1].data) : new Date(0); let db = b.historico_status && b.historico_status.length>0 ? new Date(b.historico_status[b.historico_status.length-1].data) : new Date(0); return da - db; }).slice(0,5).forEach(c => {
                     let dUlt = c.historico_status && c.historico_status.length>0 ? c.historico_status[c.historico_status.length-1].data : '';
                     let dParada = dUlt ? Math.floor((new Date() - new Date(dUlt))/(1000*60*60*24)) : '?';
-                    listCrit.innerHTML += `<li class="bg-red-900/20 p-2 rounded border border-red-800/30 hover:bg-red-900/40 transition cursor-pointer" onclick="localStorage.setItem('filtro_busca_pendente', '${c.numero_emenda}'); window.location.href='admin.html';"><div class="flex justify-between items-center"><span class="text-xs font-bold text-slate-200">${c.numero_emenda}</span><span class="text-[9px] font-bold text-red-400 bg-red-900/50 px-1.5 py-0.5 rounded">${dParada} dias parada</span></div><p class="text-[10px] text-slate-400 mt-1 truncate" title="${c.historico_status ? c.historico_status[c.historico_status.length-1].status : ''}">${c.historico_status ? c.historico_status[c.historico_status.length-1].status : ''}</p></li>`;
+                    listCrit.innerHTML += `<li class="bg-red-900/20 p-2 rounded border border-red-800/30 hover:bg-red-900/40 transition cursor-pointer" onclick="localStorage.setItem(window.PrismaCiclo.chave('filtro_busca_pendente'), '${c.numero_emenda}'); window.location.href=window.PrismaCiclo.urlPara('admin.html');"><div class="flex justify-between items-center"><span class="text-xs font-bold text-slate-200">${c.numero_emenda}</span><span class="text-[9px] font-bold text-red-400 bg-red-900/50 px-1.5 py-0.5 rounded">${dParada} dias parada</span></div><p class="text-[10px] text-slate-400 mt-1 truncate" title="${c.historico_status ? c.historico_status[c.historico_status.length-1].status : ''}">${c.historico_status ? c.historico_status[c.historico_status.length-1].status : ''}</p></li>`;
                 });
             }
 
@@ -378,12 +386,26 @@
         async function inicializarBI() {
             try {
                 // 4.1 Baixa as Etapas Oficiais
+                const deslocar = lista => lista.map(etapa => {
+                    if (!etapa.prazo) return etapa;
+                    const partes = etapa.prazo.split("-");
+                    partes[0] = String(Number(partes[0]) + (window.PrismaCiclo.anoExecucao - 2026));
+                    return { ...etapa, prazo: partes.join("-") };
+                });
+                ETAPAS_DIRETA = deslocar(ETAPAS_DIRETA);
+                ETAPAS_INDIRETA = deslocar(ETAPAS_INDIRETA);
                 const configRef = doc(db, "configuracoes", "etapas");
                 const snap = await getDoc(configRef);
                 if (snap.exists()) {
                     const data = snap.data();
-                    if (data.direta && data.direta.length > 0) ETAPAS_DIRETA = data.direta;
-                    if (data.indireta && data.indireta.length > 0) ETAPAS_INDIRETA = data.indireta;
+                    const doCiclo = data.ciclos && data.ciclos[window.PrismaCiclo.atual];
+                    if (doCiclo) {
+                        if (doCiclo.direta && doCiclo.direta.length > 0) ETAPAS_DIRETA = doCiclo.direta;
+                        if (doCiclo.indireta && doCiclo.indireta.length > 0) ETAPAS_INDIRETA = doCiclo.indireta;
+                    } else if (window.PrismaCiclo.atual === window.PrismaCiclo.PADRAO) {
+                        if (data.direta && data.direta.length > 0) ETAPAS_DIRETA = data.direta;
+                        if (data.indireta && data.indireta.length > 0) ETAPAS_INDIRETA = data.indireta;
+                    }
                 }
             } catch(e) { console.warn("Usando etapas nativas. Falha ao baixar do Firebase:", e); }
 
@@ -392,11 +414,12 @@
             try {
                 const querySnapshot = await getDocs(collection(db, "emendas"));
                 querySnapshot.forEach((doc) => { dadosEmendas.push({ id: doc.id, ...doc.data() }); });
-                localStorage.setItem("emendas_cache_v3", JSON.stringify(dadosEmendas));
+                dadosEmendas = window.PrismaCiclo.filtrarDoCiclo(dadosEmendas);
+                localStorage.setItem(window.PrismaCiclo.chave("emendas_cache_v4"), JSON.stringify(dadosEmendas));
             } catch(e) {
                 console.warn("Sem internet? Usando cache local de emendas.");
-                const cache = localStorage.getItem("emendas_cache_v3");
-                if(cache) dadosEmendas = JSON.parse(cache);
+                const cache = localStorage.getItem(window.PrismaCiclo.chave("emendas_cache_v4"));
+                if(cache) dadosEmendas = window.PrismaCiclo.filtrarDoCiclo(JSON.parse(cache));
             }
 
             // 4.3 Oculta loading e renderiza a tela
@@ -405,7 +428,7 @@
             renderizarDashboard(dadosEmendas);
         }
 
-        inicializarBI();
+        window.PrismaCiclo.pronto.then(() => inicializarBI());
     </script>
 </body>
 </html>

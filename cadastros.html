@@ -53,6 +53,8 @@
         ::-webkit-scrollbar-thumb { background: #1f2735; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #2c374a; }
     </style>
+    <script src="ciclo.js"></script>
+    <script src="enquadramentos.js"></script>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-purple-900 selection:text-purple-200">
 
@@ -123,11 +125,7 @@
                     <!-- SELETOR DE EXERCÍCIO ORÇAMENTÁRIO MULTI-ANO -->
                     <div class="flex items-center gap-1.5 bg-[#12161f] border border-purple-700/70 rounded-xl px-3 py-1.5 text-xs shadow-inner">
                         <span class="text-purple-300 font-mono text-[11px] hidden sm:inline"><i class="fa-solid fa-calendar-days mr-1"></i>Exercício:</span>
-                        <select id="sel-exercicio-cadastros" onchange="alternarExercicioCadastros(this.value)" class="bg-transparent border-none text-purple-200 font-black outline-none cursor-pointer text-xs pr-1 font-mono">
-                            <option value="2026" class="bg-[#0a0d12] text-white">📅 2026 (Exercício Atual)</option>
-                            <option value="2025" class="bg-[#0a0d12] text-white">📅 2025 (Ano Anterior)</option>
-                            <option value="2027" class="bg-[#0a0d12] text-white">📅 2027 (Planejamento LOA)</option>
-                        </select>
+                        <select id="sel-exercicio-cadastros" onchange="alternarExercicioCadastros(this.value)" class="bg-transparent border-none text-purple-200 font-black outline-none cursor-pointer text-xs pr-1 font-mono"><option value="">Ciclo selecionado</option></select>
                     </div>
 
                     <a href="legislativosimplificado.html" class="px-3 py-1.5 rounded-xl bg-[#12161f] hover:bg-[#181e2a] text-slate-300 border border-[#1f2735] text-xs font-semibold transition flex items-center gap-1.5 shadow-sm" title="Assistente Simplificado do Vereador">
@@ -648,11 +646,7 @@
                     </div>
                     <div>
                         <label class="block font-semibold text-slate-300 mb-1">Rubrica Sugerida</label>
-                        <select id="ent-rubrica" class="w-full p-2.5 bg-[#070809] border border-[#1f2735] rounded-xl text-white outline-none focus:border-emerald-500">
-                            <option value="4.4.50.42 - Auxílios de Capital">4.4.50.42 - Auxílios de Capital</option>
-                            <option value="3.3.50.43 - Subvenções Sociais">3.3.50.43 - Subvenções Sociais</option>
-                            <option value="3.3.50.41 - Contribuições Correntes">3.3.50.41 - Contribuições Correntes</option>
-                        </select>
+                        <select id="ent-rubrica" class="w-full p-2.5 bg-[#070809] border border-[#1f2735] rounded-xl text-white outline-none focus:border-emerald-500"><option value="">Não informado / selecionar (MCASP)</option></select>
                     </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-[#1f2735]">
@@ -833,7 +827,7 @@
         const db = firebase.firestore();
 
         const STORAGE_KEY_CADASTROS = "prisma_cadastros_base_v2";
-        let anoCadastrosAtivo = "2026";
+        let anoCadastrosAtivo = String(window.PrismaCiclo.anoExecucao);
         let callbackModalConfirmacao = null;
 
         // MATRIZ PADRÃO COMPLETA DE HORIZONTINA
@@ -875,13 +869,23 @@
                 { id: "VER_08", nome: "Lucas Stoll", partidoId: "PART_PP", email: "lucas.stoll@camarahorizontina.rs.gov.br", status: "Ativo" },
                 { id: "VER_09", nome: "Cleiton Niesciur", partidoId: "PART_CID", email: "cleiton.niesciur@camarahorizontina.rs.gov.br", status: "Ativo" }
             ],
+            secretarias: [
+                { id: "SMS", nome: "Secretaria Municipal de Saúde", orgaoCod: "08" },
+                { id: "SMECJL", nome: "Secretaria de Esporte, Cultura, Juventude e Lazer", orgaoCod: "12" },
+                { id: "SMILT", nome: "Secretaria de Infraestrutura, Logística e Trânsito", orgaoCod: "06" },
+                { id: "SMDSH", nome: "Secretaria de Desenvolvimento Social e Habitação", orgaoCod: "09" },
+                { id: "SMDE", nome: "Secretaria de Desenvolvimento Econômico e Indústria", orgaoCod: "10" },
+                { id: "SMDR", nome: "Secretaria de Desenvolvimento Rural e Agricultura", orgaoCod: "07" },
+                { id: "SEPLAG", nome: "Secretaria de Planejamento e Gestão de Projetos", orgaoCod: "05" },
+                { id: "GABINETE", nome: "Gabinete do Prefeito", orgaoCod: "02" }
+            ],
             entidades: [
-                { id: "ENT_CLUBE31", nome: "CLUBE SOCIAL, RECREATIVO, ESPORTIVO E CULTURAL 31", cnpj: "03.203.985/0001-40", tipo: "Indireta", area: "Esporte Comunitário e Cultura", secretariaPadrao: "SMECJL", rubrica: "3.3.50.41 - Contribuições Correntes" },
-                { id: "ENT_APAE", nome: "APAE - Associação de Pais e Amigos dos Excepcionais", cnpj: "94.888.112/0001-08", tipo: "Indireta", area: "Saúde Especializada e TEA", secretariaPadrao: "SMS", rubrica: "4.4.50.42 - Auxílios de Capital" },
-                { id: "ENT_HOSPITAL", nome: "Hospital Beneficente Oswaldo Cruz (HBOC)", cnpj: "90.234.567/0001-12", tipo: "Indireta", area: "Saúde Hospitalar SUS", secretariaPadrao: "SMS", rubrica: "4.4.50.42 - Auxílios de Capital" },
-                { id: "ENT_ACEHOR", nome: "ACEHOR - Associação Comercial e Empresarial", cnpj: "87.654.321/0001-99", tipo: "Indireta", area: "Qualificação Metalmecânica e Emprego", secretariaPadrao: "SMDE", rubrica: "3.3.50.41 - Contribuições Correntes" },
+                { id: "ENT_CLUBE31", nome: "CLUBE SOCIAL, RECREATIVO, ESPORTIVO E CULTURAL 31", cnpj: "03.203.985/0001-40", tipo: "Indireta", area: "Esporte Comunitário e Cultura", secretariaPadrao: "SMECJL", rubrica: "3.3.50.41 - Contribuições" },
+                { id: "ENT_APAE", nome: "APAE - Associação de Pais e Amigos dos Excepcionais", cnpj: "94.888.112/0001-08", tipo: "Indireta", area: "Saúde Especializada e TEA", secretariaPadrao: "SMS", rubrica: "4.4.50.42 - Auxílios" },
+                { id: "ENT_HOSPITAL", nome: "Hospital Beneficente Oswaldo Cruz (HBOC)", cnpj: "90.234.567/0001-12", tipo: "Indireta", area: "Saúde Hospitalar SUS", secretariaPadrao: "SMS", rubrica: "4.4.50.42 - Auxílios" },
+                { id: "ENT_ACEHOR", nome: "ACEHOR - Associação Comercial e Empresarial", cnpj: "87.654.321/0001-99", tipo: "Indireta", area: "Qualificação Metalmecânica e Emprego", secretariaPadrao: "SMDE", rubrica: "3.3.50.41 - Contribuições" },
                 { id: "ENT_VIVERBEM", nome: "Associação Beneficente Viver Bem", cnpj: "95.123.456/0001-44", tipo: "Indireta", area: "Juventude, Contraturno e Cidadania", secretariaPadrao: "SMDSH", rubrica: "3.3.50.43 - Subvenções Sociais" },
-                { id: "ENT_BOMBEIROS", nome: "Associação de Bombeiros Voluntários de Horizontina", cnpj: "89.456.789/0001-22", tipo: "Indireta", area: "Defesa Civil e Resgate Comunitário", secretariaPadrao: "GABINETE", rubrica: "3.3.50.41 - Contribuições Correntes" }
+                { id: "ENT_BOMBEIROS", nome: "Associação de Bombeiros Voluntários de Horizontina", cnpj: "89.456.789/0001-22", tipo: "Indireta", area: "Defesa Civil e Resgate Comunitário", secretariaPadrao: "GABINETE", rubrica: "3.3.50.41 - Contribuições" }
             ],
             ppa: [
                 { id: "PPA_SMECJL_01", secretaria: "SMECJL", orgaoCod: "12", orgaoNome: "Sec.mun.de Esporte Cultura Juven. Lazer", unidadeCod: "003", unidadeNome: "Departamento de Esporte e Lazer", funcaoCod: "0027", funcaoNome: "Desporto e Lazer", subfuncaoCod: "0812", subfuncaoNome: "Desporto Comunitário", programaCod: "0074", programaNome: "GESTÃO ADMINISTRATIVA - SMECJL", acao: "2237", acaoDesc: "MANUT.DOS EVENTOS E ATIVIDADES ESPOTIVAS, AMADORAS, TRADICIONAIS E DA JUVENTUDE DO MUNICIPIO.", corede: "Eixo 03: Educação, Ciência, Tecnologia e Formação Docente" },
@@ -994,23 +998,19 @@
         }
 
         function alternarExercicioCadastros(novoAno) {
-            anoCadastrosAtivo = novoAno;
-            const elBadge = document.getElementById('lbl-ano-vigente-badge');
+            // Exercício derivado do ciclo global; catálogos são compartilhados,
+            // parâmetros RCL/cota ficam no slot do exercício de execução.
+            anoCadastrosAtivo = String(window.PrismaCiclo.anoExecucao);
+            const sel = document.getElementById('sel-exercicio-cadastros');
+            if (sel) sel.innerHTML = `<option value="${anoCadastrosAtivo}" selected>📅 Ciclo ${window.PrismaCiclo.rotulo} • Execução ${anoCadastrosAtivo}</option>`;
+            ['lbl-ano-vigente-badge','lbl-ano-bancadas-badge','lbl-ano-vereadores-badge','btn-salvar-ano-texto'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.textContent = anoCadastrosAtivo;
+            });
             const elBadgeInfo = document.getElementById('badge-exercicio-ativo-info');
-            const elBtnSalvar = document.getElementById('btn-salvar-ano-texto');
-            const elBancBadge = document.getElementById('lbl-ano-bancadas-badge');
-            const elVerBadge = document.getElementById('lbl-ano-vereadores-badge');
-
-            if (elBadge) elBadge.textContent = novoAno;
-            if (elBadgeInfo) elBadgeInfo.textContent = `Exercício Ativo: ${novoAno}`;
-            if (elBtnSalvar) elBtnSalvar.textContent = novoAno;
-            if (elBancBadge) elBancBadge.textContent = novoAno;
-            if (elVerBadge) elVerBadge.textContent = novoAno;
-
+            if (elBadgeInfo) elBadgeInfo.textContent = `Ciclo ${window.PrismaCiclo.rotulo} • Exercício ${anoCadastrosAtivo}`;
             carregarParametrosRCLDoAno();
             renderizarPartidosEVereadores();
             renderizarComparativoExercicios();
-            mostrarToast(`Parâmetros alternados para o exercício ${novoAno}`);
         }
 
         function carregarParametrosRCLDoAno() {
@@ -1107,7 +1107,7 @@
         function renderizarComparativoExercicios() {
             const tbody = document.getElementById('tbody-exercicios-comparativo');
             if (!tbody) return;
-            const anos = ["2025", "2026", "2027"];
+            const anos = [anoCadastrosAtivo];
             const exercicios = baseCadastros.exercicios || BASE_PADRAO_HORIZONTINA.exercicios;
 
             tbody.innerHTML = anos.map(ano => {
@@ -1126,9 +1126,7 @@
                         <td class="p-3 text-amber-300 font-bold">${formatarMoeda(d.totalBancadas)}</td>
                         <td class="p-3 text-white font-black">${formatarMoeda(total3)}</td>
                         <td class="p-3 text-right">
-                            <button type="button" onclick="document.getElementById('sel-exercicio-cadastros').value='${ano}'; alternarExercicioCadastros('${ano}')" class="px-2.5 py-1 rounded-lg bg-[#181e2a] hover:bg-purple-950 text-slate-300 hover:text-purple-300 border border-[#2a3446] text-[10px] font-bold transition">
-                                Ativar
-                            </button>
+<span class="text-[10px] text-slate-500">Troque pelo seletor de ciclo</span>
                         </td>
                     </tr>
                 `;
@@ -1361,7 +1359,9 @@
             document.getElementById('ent-tipo').value = e.tipo || 'Indireta';
             document.getElementById('ent-area').value = e.area || '';
             document.getElementById('ent-sec-padrao').value = e.secretariaPadrao || 'SMS';
-            document.getElementById('ent-rubrica').value = e.rubrica || '4.4.50.42 - Auxílios de Capital';
+            window.PrismaEnquadramentos.preencherSelect(document.getElementById('ent-rubrica'), { tipoExecucao: 'Indireta' });
+            document.getElementById('ent-rubrica').value = e.rubrica || '';
+            if (e.rubrica && document.getElementById('ent-rubrica').value !== e.rubrica) { const op=document.createElement('option'); op.value=e.rubrica; op.textContent=e.rubrica+' (valor já cadastrado)'; document.getElementById('ent-rubrica').appendChild(op); document.getElementById('ent-rubrica').value=e.rubrica; }
 
             document.getElementById('modal-entidade-titulo').innerHTML = `<i class="fa-solid fa-handshake text-emerald-400"></i> Editar Entidade`;
             document.getElementById('modal-entidade').classList.remove('hidden');
@@ -1386,7 +1386,7 @@
             if (idEdicao) {
                 const idx = baseCadastros.entidades.findIndex(e => e.id === idEdicao);
                 if (idx !== -1) {
-                    baseCadastros.entidades[idx] = { id: idEdicao, nome, cnpj, tipo, area, secretariaPadrao, rubrica };
+                    baseCadastros.entidades[idx] = { ...baseCadastros.entidades[idx], id: idEdicao, nome, cnpj, tipo, area, secretariaPadrao, rubrica };
                 }
             } else {
                 const novoId = `ENT_${Date.now()}`;
@@ -1526,7 +1526,7 @@
             if (!tbody) return;
             const busca = (document.getElementById('filtro-busca-dot-cad')?.value || '').toLowerCase();
             const tipoFiltro = document.getElementById('filtro-tipo-dot-cad')?.value || '';
-            const dotacoes = baseCadastros.dotacoes || [];
+            const dotacoes = window.PrismaCiclo.filtrarCatalogoDoCiclo(baseCadastros.dotacoes || []);
 
             const filtradas = dotacoes.filter(d => {
                 const passaBusca = !busca || d.ficha.includes(busca) || (d.elementoCod || '').includes(busca) || (d.elementoDesc || '').toLowerCase().includes(busca) || (d.vinculo || '').includes(busca);
@@ -1591,7 +1591,7 @@
 
         function editarDotacao(id) {
             const d = (baseCadastros.dotacoes || []).find(item => item.id === id);
-            if (!d) return;
+            if (!d || !window.PrismaCiclo.catalogoPertenceAoCiclo(d)) { mostrarToast("Dotação fora do ciclo selecionado.", "erro"); return; }
 
             document.getElementById('dot-id-edicao').value = d.id;
             document.getElementById('dot-sec').value = d.secretaria || 'SMS';
@@ -1629,12 +1629,11 @@
 
             if (idEdicao) {
                 const idx = baseCadastros.dotacoes.findIndex(d => d.id === idEdicao);
-                if (idx !== -1) {
-                    baseCadastros.dotacoes[idx] = { ...baseCadastros.dotacoes[idx], secretaria, acao, ficha, elementoCod, elementoDesc, vinculo, tipo, valoresIniciais, podeAnular };
-                }
+                if (idx === -1 || !window.PrismaCiclo.catalogoPertenceAoCiclo(baseCadastros.dotacoes[idx])) { mostrarToast("Dotação fora do ciclo selecionado.", "erro"); return; }
+                baseCadastros.dotacoes[idx] = { ...baseCadastros.dotacoes[idx], secretaria, acao, ficha, elementoCod, elementoDesc, vinculo, tipo, valoresIniciais, podeAnular, ...window.PrismaCiclo.carimbar({}, baseCadastros.dotacoes[idx]) };
             } else {
                 const novoId = `DOT_${Date.now()}`;
-                baseCadastros.dotacoes.push({ id: novoId, secretaria, acao, ficha, elementoCod, elementoDesc, vinculo, tipo, valoresIniciais, podeAnular });
+                baseCadastros.dotacoes.push({ id: novoId, secretaria, acao, ficha, elementoCod, elementoDesc, vinculo, tipo, valoresIniciais, podeAnular, ...window.PrismaCiclo.carimbar({}) });
             }
 
             await salvarBaseCadastros(true);
@@ -1645,7 +1644,7 @@
 
         function removerDotacao(id) {
             const d = (baseCadastros.dotacoes || []).find(item => item.id === id);
-            if (!d) return;
+            if (!d || !window.PrismaCiclo.catalogoPertenceAoCiclo(d)) { mostrarToast("Dotação fora do ciclo selecionado.", "erro"); return; }
 
             abrirModalConfirmacao("Remover Dotação", `Deseja remover a Ficha ${d.ficha} das dotações cadastradas?`, async () => {
                 baseCadastros.dotacoes = baseCadastros.dotacoes.filter(item => item.id !== id);
@@ -1661,7 +1660,7 @@
                     await db.collection("configuracoes").doc("base_cadastros").set({
                         ...baseCadastros,
                         atualizadoEm: new Date().toISOString()
-                    });
+                    }, { merge: true });
                     mostrarToast("Base enviada com sucesso para o Firestore!");
                 } else {
                     mostrarToast("Firestore não inicializado.", "erro");
@@ -1700,15 +1699,26 @@
             }
         }
 
+        function preservarOutroCicloAoSubstituir(novaBase) {
+            const atual = baseCadastros || {};
+            const resultado = { ...novaBase };
+            if (!Array.isArray(resultado.secretarias) || !resultado.secretarias.length) resultado.secretarias = atual.secretarias || BASE_PADRAO_HORIZONTINA.secretarias;
+            resultado.exercicios = { ...(atual.exercicios || {}), ...(resultado.exercicios || {}) };
+            const dotacoesNovas = Array.isArray(resultado.dotacoes) ? resultado.dotacoes : [];
+            const dotacoesOutroCiclo = (atual.dotacoes || []).filter(d => !window.PrismaCiclo.catalogoPertenceAoCiclo(d) && !dotacoesNovas.some(n => n.id === d.id));
+            resultado.dotacoes = [...dotacoesNovas, ...dotacoesOutroCiclo];
+            return resultado;
+        }
+
         function exportarBaseJSON() {
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(baseCadastros, null, 2));
             const a = document.createElement('a');
             a.setAttribute("href", dataStr);
-            a.setAttribute("download", `PRISMA_CADASTROS_HORIZONTINA_${new Date().toISOString().split('T')[0]}.json`);
+            a.setAttribute("download", `PRISMA_CADASTROS_COMPARTILHADOS_TODOS_OS_CICLOS_${new Date().toISOString().split('T')[0]}.json`);
             document.body.appendChild(a);
             a.click();
             a.remove();
-            mostrarToast("Backup JSON baixado com sucesso!");
+            mostrarToast("Backup do catálogo compartilhado (todos os ciclos) baixado.");
         }
 
         function importarBaseJSON(event) {
@@ -1720,7 +1730,8 @@
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (parsed && Array.isArray(parsed.vereadores)) {
-                        baseCadastros = parsed;
+                        if (!confirm("Restaurar substitui o catálogo compartilhado e os parâmetros de todos os exercícios/ciclos. Continuar?")) return;
+                        baseCadastros = preservarOutroCicloAoSubstituir(parsed);
                         await salvarBaseCadastros(true);
                         carregarParametrosRCLDoAno();
                         renderizarPartidosEVereadores();
@@ -1741,7 +1752,7 @@
 
         function restaurarPadraoHorizontina() {
             abrirModalConfirmacao("Restaurar Padrão", "Tem certeza que deseja restaurar os dados padrão de Horizontina? As alterações atuais serão substituídas.", async () => {
-                baseCadastros = JSON.parse(JSON.stringify(BASE_PADRAO_HORIZONTINA));
+                baseCadastros = preservarOutroCicloAoSubstituir(JSON.parse(JSON.stringify(BASE_PADRAO_HORIZONTINA)));
                 await salvarBaseCadastros(true);
                 carregarParametrosRCLDoAno();
                 renderizarPartidosEVereadores();
@@ -1763,11 +1774,16 @@
             if (elVer) elVer.textContent = (baseCadastros.vereadores || []).length;
             if (elEnt) elEnt.textContent = (baseCadastros.entidades || []).length;
             if (elPpa) elPpa.textContent = (baseCadastros.ppa || []).length;
-            if (elDot) elDot.textContent = (baseCadastros.dotacoes || []).length;
+            if (elDot) elDot.textContent = window.PrismaCiclo.filtrarCatalogoDoCiclo(baseCadastros.dotacoes || []).length;
             if (elBanCont) elBanCont.textContent = (baseCadastros.partidos || []).length;
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('enquadramentos-carregados', () => {
+            window.PrismaEnquadramentos.preencherSelect(document.getElementById('ent-rubrica'), { tipoExecucao: 'Indireta' });
+        });
+        window.addEventListener('DOMContentLoaded', async () => {
+            await window.PrismaCiclo.pronto;
+            alternarExercicioCadastros(anoCadastrosAtivo);
             carregarParametrosRCLDoAno();
             renderizarPartidosEVereadores();
             renderizarTabelaEntidades();

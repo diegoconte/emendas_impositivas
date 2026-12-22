@@ -1,0 +1,563 @@
+{
+  "schema_version": "1.0.0",
+  "titulo": "Catálogo de enquadramentos contábeis para emendas impositivas",
+  "descricao": "Fonte canônica compartilhada entre ciclos. Catálogo inicial orientado a emendas; não substitui a tabela contábil completa do município, a dotação, a fonte de recursos nem a decisão da contabilidade.",
+  "fontes": [
+    {
+      "nome": "Manual de Contabilidade Aplicada ao Setor Público (MCASP)",
+      "papel": "referência principal",
+      "edicoes_por_exercicio": {
+        "2026": "11ª edição",
+        "2027": "12ª edição, publicada em dezembro de 2026, com aplicação a partir de 2027"
+      },
+      "observacao": "A troca de edição não autoriza presumir alteração dos códigos de natureza da despesa; conferir a edição aplicável antes de alterar combinações."
+    },
+    {
+      "nome": "Lei nº 4.320/1964",
+      "papel": "base normativa",
+      "referencias": [
+        "art. 12: distinção entre despesas/transferências correntes e de capital",
+        "art. 15: discriminação da despesa, no mínimo, por elementos"
+      ]
+    },
+    {
+      "nome": "Portaria Interministerial STN/SOF nº 163/2001",
+      "papel": "base normativa da estrutura",
+      "referencias": [
+        "art. 3º e Anexo II: categoria econômica, grupo de natureza, modalidade de aplicação, elemento e subelemento facultativo"
+      ]
+    }
+  ],
+  "estrutura": {
+    "formato": "c.g.mm.ee.dd",
+    "formato_sem_pontos": "cgmmeedd",
+    "componentes": [
+      {
+        "posicao": "c",
+        "nome": "Categoria econômica",
+        "digitos": 1
+      },
+      {
+        "posicao": "g",
+        "nome": "Grupo de natureza da despesa",
+        "digitos": 1
+      },
+      {
+        "posicao": "mm",
+        "nome": "Modalidade de aplicação",
+        "digitos": 2
+      },
+      {
+        "posicao": "ee",
+        "nome": "Elemento de despesa",
+        "digitos": 2
+      },
+      {
+        "posicao": "dd",
+        "nome": "Subelemento de despesa (facultativo)",
+        "digitos": 2
+      }
+    ]
+  },
+  "categorias": [
+    {
+      "codigo": "3",
+      "descricao": "Despesas Correntes",
+      "natureza": "corrente"
+    },
+    {
+      "codigo": "4",
+      "descricao": "Despesas de Capital",
+      "natureza": "capital"
+    }
+  ],
+  "grupos": [
+    {
+      "codigo": "1",
+      "categoria": "3",
+      "descricao": "Pessoal e Encargos Sociais"
+    },
+    {
+      "codigo": "2",
+      "categoria": "3",
+      "descricao": "Juros e Encargos da Dívida"
+    },
+    {
+      "codigo": "3",
+      "categoria": "3",
+      "descricao": "Outras Despesas Correntes"
+    },
+    {
+      "codigo": "4",
+      "categoria": "4",
+      "descricao": "Investimentos"
+    },
+    {
+      "codigo": "5",
+      "categoria": "4",
+      "descricao": "Inversões Financeiras"
+    },
+    {
+      "codigo": "6",
+      "categoria": "4",
+      "descricao": "Amortização da Dívida"
+    }
+  ],
+  "modalidades": [
+    {
+      "codigo": "20",
+      "descricao": "Transferências à União",
+      "execucao_derivada": "Indireta"
+    },
+    {
+      "codigo": "30",
+      "descricao": "Transferências a Estados e ao Distrito Federal",
+      "execucao_derivada": "Indireta"
+    },
+    {
+      "codigo": "40",
+      "descricao": "Transferências a Municípios",
+      "execucao_derivada": "Indireta"
+    },
+    {
+      "codigo": "50",
+      "descricao": "Transferências a Instituições Privadas sem Fins Lucrativos",
+      "execucao_derivada": "Indireta"
+    },
+    {
+      "codigo": "60",
+      "descricao": "Transferências a Instituições Privadas com Fins Lucrativos",
+      "execucao_derivada": "Indireta"
+    },
+    {
+      "codigo": "70",
+      "descricao": "Transferências a Instituições Multigovernamentais",
+      "execucao_derivada": "Indireta"
+    },
+    {
+      "codigo": "80",
+      "descricao": "Transferências ao Exterior",
+      "execucao_derivada": "Indireta"
+    },
+    {
+      "codigo": "90",
+      "descricao": "Aplicações Diretas",
+      "execucao_derivada": "Direta"
+    },
+    {
+      "codigo": "91",
+      "descricao": "Aplicação Direta Decorrente de Operação entre Órgãos, Fundos e Entidades Integrantes dos Orçamentos Fiscal e da Seguridade Social",
+      "execucao_derivada": "Direta"
+    },
+    {
+      "codigo": "95",
+      "descricao": "Aplicação Direta Decorrente de Operação entre Órgãos, Fundos e Entidades Integrantes do Orçamento de Investimento das Empresas Estatais",
+      "execucao_derivada": "Direta"
+    },
+    {
+      "codigo": "99",
+      "descricao": "A Definir",
+      "execucao_derivada": null
+    }
+  ],
+  "elementos": [
+    {
+      "codigo": "30",
+      "descricao": "Material de Consumo"
+    },
+    {
+      "codigo": "32",
+      "descricao": "Material, Bem ou Serviço para Distribuição Gratuita"
+    },
+    {
+      "codigo": "36",
+      "descricao": "Outros Serviços de Terceiros - Pessoa Física"
+    },
+    {
+      "codigo": "39",
+      "descricao": "Outros Serviços de Terceiros - Pessoa Jurídica"
+    },
+    {
+      "codigo": "41",
+      "descricao": "Contribuições"
+    },
+    {
+      "codigo": "42",
+      "descricao": "Auxílios"
+    },
+    {
+      "codigo": "43",
+      "descricao": "Subvenções Sociais"
+    },
+    {
+      "codigo": "48",
+      "descricao": "Outros Auxílios Financeiros a Pessoas Físicas"
+    },
+    {
+      "codigo": "51",
+      "descricao": "Obras e Instalações"
+    },
+    {
+      "codigo": "52",
+      "descricao": "Equipamentos e Material Permanente"
+    }
+  ],
+  "combinacoes_recomendadas_emendas": [
+    {
+      "codigo_formatado": "3.3.90.30",
+      "codigo_sem_pontos": "339030",
+      "aliases": [
+        "3.3.90.30",
+        "339030"
+      ],
+      "categoria_economica": "3",
+      "grupo": "3",
+      "modalidade_aplicacao": "90",
+      "elemento": "30",
+      "subelemento": null,
+      "descricao_elemento": "Material de Consumo",
+      "descricao_modalidade": "Aplicações Diretas",
+      "rotulo": "3.3.90.30 - Material de Consumo",
+      "tipo_execucao_derivado": "Direta",
+      "natureza": "corrente",
+      "status_catalogo": "recomendada",
+      "orientacao_uso": "Material de consumo adquirido/aplicado diretamente pelo município.",
+      "exercicios": {
+        "2026": {
+          "mcasp": "11ª edição"
+        },
+        "2027": {
+          "mcasp": "12ª edição (aplicação a partir de 2027)",
+          "observacao": "Código mantido sem presumir mudança; conferir edição aplicável."
+        }
+      }
+    },
+    {
+      "codigo_formatado": "3.3.90.32",
+      "codigo_sem_pontos": "339032",
+      "aliases": [
+        "3.3.90.32",
+        "339032"
+      ],
+      "categoria_economica": "3",
+      "grupo": "3",
+      "modalidade_aplicacao": "90",
+      "elemento": "32",
+      "subelemento": null,
+      "descricao_elemento": "Material, Bem ou Serviço para Distribuição Gratuita",
+      "descricao_modalidade": "Aplicações Diretas",
+      "rotulo": "3.3.90.32 - Material, Bem ou Serviço para Distribuição Gratuita",
+      "tipo_execucao_derivado": "Direta",
+      "natureza": "corrente",
+      "status_catalogo": "recomendada",
+      "orientacao_uso": "Material, bem ou serviço para distribuição gratuita em execução direta.",
+      "exercicios": {
+        "2026": {
+          "mcasp": "11ª edição"
+        },
+        "2027": {
+          "mcasp": "12ª edição (aplicação a partir de 2027)",
+          "observacao": "Código mantido sem presumir mudança; conferir edição aplicável."
+        }
+      }
+    },
+    {
+      "codigo_formatado": "3.3.90.36",
+      "codigo_sem_pontos": "339036",
+      "aliases": [
+        "3.3.90.36",
+        "339036"
+      ],
+      "categoria_economica": "3",
+      "grupo": "3",
+      "modalidade_aplicacao": "90",
+      "elemento": "36",
+      "subelemento": null,
+      "descricao_elemento": "Outros Serviços de Terceiros - Pessoa Física",
+      "descricao_modalidade": "Aplicações Diretas",
+      "rotulo": "3.3.90.36 - Outros Serviços de Terceiros - Pessoa Física",
+      "tipo_execucao_derivado": "Direta",
+      "natureza": "corrente",
+      "status_catalogo": "recomendada",
+      "orientacao_uso": "Serviço de pessoa física contratado diretamente.",
+      "exercicios": {
+        "2026": {
+          "mcasp": "11ª edição"
+        },
+        "2027": {
+          "mcasp": "12ª edição (aplicação a partir de 2027)",
+          "observacao": "Código mantido sem presumir mudança; conferir edição aplicável."
+        }
+      }
+    },
+    {
+      "codigo_formatado": "3.3.90.39",
+      "codigo_sem_pontos": "339039",
+      "aliases": [
+        "3.3.90.39",
+        "339039"
+      ],
+      "categoria_economica": "3",
+      "grupo": "3",
+      "modalidade_aplicacao": "90",
+      "elemento": "39",
+      "subelemento": null,
+      "descricao_elemento": "Outros Serviços de Terceiros - Pessoa Jurídica",
+      "descricao_modalidade": "Aplicações Diretas",
+      "rotulo": "3.3.90.39 - Outros Serviços de Terceiros - Pessoa Jurídica",
+      "tipo_execucao_derivado": "Direta",
+      "natureza": "corrente",
+      "status_catalogo": "recomendada",
+      "orientacao_uso": "Serviço de pessoa jurídica contratado diretamente.",
+      "exercicios": {
+        "2026": {
+          "mcasp": "11ª edição"
+        },
+        "2027": {
+          "mcasp": "12ª edição (aplicação a partir de 2027)",
+          "observacao": "Código mantido sem presumir mudança; conferir edição aplicável."
+        }
+      }
+    },
+    {
+      "codigo_formatado": "3.3.90.41",
+      "codigo_sem_pontos": "339041",
+      "aliases": [
+        "3.3.90.41",
+        "339041"
+      ],
+      "categoria_economica": "3",
+      "grupo": "3",
+      "modalidade_aplicacao": "90",
+      "elemento": "41",
+      "subelemento": null,
+      "descricao_elemento": "Contribuições",
+      "descricao_modalidade": "Aplicações Diretas",
+      "rotulo": "3.3.90.41 - Contribuições",
+      "tipo_execucao_derivado": "Direta",
+      "natureza": "corrente",
+      "status_catalogo": "cautela",
+      "orientacao_uso": "Contribuições correntes com aplicação direta; usar só com conferência do objeto e da contabilidade.",
+      "exercicios": {
+        "2026": {
+          "mcasp": "11ª edição"
+        },
+        "2027": {
+          "mcasp": "12ª edição (aplicação a partir de 2027)",
+          "observacao": "Código mantido sem presumir mudança; conferir edição aplicável."
+        }
+      }
+    },
+    {
+      "codigo_formatado": "3.3.90.48",
+      "codigo_sem_pontos": "339048",
+      "aliases": [
+        "3.3.90.48",
+        "339048"
+      ],
+      "categoria_economica": "3",
+      "grupo": "3",
+      "modalidade_aplicacao": "90",
+      "elemento": "48",
+      "subelemento": null,
+      "descricao_elemento": "Outros Auxílios Financeiros a Pessoas Físicas",
+      "descricao_modalidade": "Aplicações Diretas",
+      "rotulo": "3.3.90.48 - Outros Auxílios Financeiros a Pessoas Físicas",
+      "tipo_execucao_derivado": "Direta",
+      "natureza": "corrente",
+      "status_catalogo": "recomendada",
+      "orientacao_uso": "Auxílio financeiro a pessoa física em aplicação direta, quando cabível.",
+      "exercicios": {
+        "2026": {
+          "mcasp": "11ª edição"
+        },
+        "2027": {
+          "mcasp": "12ª edição (aplicação a partir de 2027)",
+          "observacao": "Código mantido sem presumir mudança; conferir edição aplicável."
+        }
+      }
+    },
+    {
+      "codigo_formatado": "3.3.50.41",
+      "codigo_sem_pontos": "335041",
+      "aliases": [
+        "3.3.50.41",
+        "335041"
+      ],
+      "categoria_economica": "3",
+      "grupo": "3",
+      "modalidade_aplicacao": "50",
+      "elemento": "41",
+      "subelemento": null,
+      "descricao_elemento": "Contribuições",
+      "descricao_modalidade": "Transferências a Instituições Privadas sem Fins Lucrativos",
+      "rotulo": "3.3.50.41 - Contribuições",
+      "tipo_execucao_derivado": "Indireta",
+      "natureza": "corrente",
+      "status_catalogo": "recomendada",
+      "orientacao_uso": "Contribuições correntes transferidas a OSC/instituição privada sem fins lucrativos.",
+      "exercicios": {
+        "2026": {
+          "mcasp": "11ª edição"
+        },
+        "2027": {
+          "mcasp": "12ª edição (aplicação a partir de 2027)",
+          "observacao": "Código mantido sem presumir mudança; conferir edição aplicável."
+        }
+      }
+    },
+    {
+      "codigo_formatado": "3.3.50.43",
+      "codigo_sem_pontos": "335043",
+      "aliases": [
+        "3.3.50.43",
+        "335043"
+      ],
+      "categoria_economica": "3",
+      "grupo": "3",
+      "modalidade_aplicacao": "50",
+      "elemento": "43",
+      "subelemento": null,
+      "descricao_elemento": "Subvenções Sociais",
+      "descricao_modalidade": "Transferências a Instituições Privadas sem Fins Lucrativos",
+      "rotulo": "3.3.50.43 - Subvenções Sociais",
+      "tipo_execucao_derivado": "Indireta",
+      "natureza": "corrente",
+      "status_catalogo": "recomendada",
+      "orientacao_uso": "Subvenções sociais transferidas a OSC/instituição privada sem fins lucrativos.",
+      "exercicios": {
+        "2026": {
+          "mcasp": "11ª edição"
+        },
+        "2027": {
+          "mcasp": "12ª edição (aplicação a partir de 2027)",
+          "observacao": "Código mantido sem presumir mudança; conferir edição aplicável."
+        }
+      }
+    },
+    {
+      "codigo_formatado": "4.4.90.51",
+      "codigo_sem_pontos": "449051",
+      "aliases": [
+        "4.4.90.51",
+        "449051"
+      ],
+      "categoria_economica": "4",
+      "grupo": "4",
+      "modalidade_aplicacao": "90",
+      "elemento": "51",
+      "subelemento": null,
+      "descricao_elemento": "Obras e Instalações",
+      "descricao_modalidade": "Aplicações Diretas",
+      "rotulo": "4.4.90.51 - Obras e Instalações",
+      "tipo_execucao_derivado": "Direta",
+      "natureza": "capital",
+      "status_catalogo": "recomendada",
+      "orientacao_uso": "Obra ou instalação executada/contratada diretamente.",
+      "exercicios": {
+        "2026": {
+          "mcasp": "11ª edição"
+        },
+        "2027": {
+          "mcasp": "12ª edição (aplicação a partir de 2027)",
+          "observacao": "Código mantido sem presumir mudança; conferir edição aplicável."
+        }
+      }
+    },
+    {
+      "codigo_formatado": "4.4.90.52",
+      "codigo_sem_pontos": "449052",
+      "aliases": [
+        "4.4.90.52",
+        "449052"
+      ],
+      "categoria_economica": "4",
+      "grupo": "4",
+      "modalidade_aplicacao": "90",
+      "elemento": "52",
+      "subelemento": null,
+      "descricao_elemento": "Equipamentos e Material Permanente",
+      "descricao_modalidade": "Aplicações Diretas",
+      "rotulo": "4.4.90.52 - Equipamentos e Material Permanente",
+      "tipo_execucao_derivado": "Direta",
+      "natureza": "capital",
+      "status_catalogo": "recomendada",
+      "orientacao_uso": "Equipamento ou material permanente adquirido diretamente.",
+      "exercicios": {
+        "2026": {
+          "mcasp": "11ª edição"
+        },
+        "2027": {
+          "mcasp": "12ª edição (aplicação a partir de 2027)",
+          "observacao": "Código mantido sem presumir mudança; conferir edição aplicável."
+        }
+      }
+    },
+    {
+      "codigo_formatado": "4.4.50.42",
+      "codigo_sem_pontos": "445042",
+      "aliases": [
+        "4.4.50.42",
+        "445042"
+      ],
+      "categoria_economica": "4",
+      "grupo": "4",
+      "modalidade_aplicacao": "50",
+      "elemento": "42",
+      "subelemento": null,
+      "descricao_elemento": "Auxílios",
+      "descricao_modalidade": "Transferências a Instituições Privadas sem Fins Lucrativos",
+      "rotulo": "4.4.50.42 - Auxílios",
+      "tipo_execucao_derivado": "Indireta",
+      "natureza": "capital",
+      "status_catalogo": "recomendada",
+      "orientacao_uso": "Auxílio de capital transferido a OSC/instituição privada sem fins lucrativos.",
+      "exercicios": {
+        "2026": {
+          "mcasp": "11ª edição"
+        },
+        "2027": {
+          "mcasp": "12ª edição (aplicação a partir de 2027)",
+          "observacao": "Código mantido sem presumir mudança; conferir edição aplicável."
+        }
+      }
+    }
+  ],
+  "regras_validacao": [
+    {
+      "id": "modalidade-50-indireta",
+      "severidade": "alerta",
+      "descricao": "Modalidade 50 indica transferência a instituição privada sem fins lucrativos; se a execução estiver como Direta, conferir."
+    },
+    {
+      "id": "modalidade-90-direta",
+      "severidade": "alerta",
+      "descricao": "Modalidade 90 indica aplicação direta; se a execução estiver como Indireta/OSC, conferir."
+    },
+    {
+      "id": "elemento-transferencia-direta",
+      "severidade": "alerta",
+      "descricao": "Elementos 41, 42 e 43 são típicos de transferência; com modalidade 90, exigir conferência humana, sem bloquear automaticamente."
+    },
+    {
+      "id": "339041-cautela",
+      "severidade": "cautela",
+      "descricao": "3.3.90.41 consta do catálogo porque foi citado para contribuições correntes em execução direta, mas não é sugestão automática para emenda direta comum; conferir objeto e contabilidade."
+    },
+    {
+      "id": "sem-enquadramento",
+      "severidade": "informacao",
+      "descricao": "Registro antigo sem enquadramento deve aparecer como não informado; não classificar retroativamente sem evidência."
+    }
+  ],
+  "rotulos_interface": {
+    "campo": "Enquadramento contábil (natureza da despesa)",
+    "ajuda": "Estrutura c.g.mm.ee.dd conforme MCASP; Lei 4.320/1964 e Portaria STN/SOF 163/2001. Sugestão orienta, contabilidade decide.",
+    "nao_informado": "Não informado"
+  },
+  "limites": [
+    "Catálogo inicial para emendas, não tabela contábil completa do município.",
+    "Subelemento, fonte/vínculo, programa, ação e dotação completa permanecem nos cadastros orçamentários próprios.",
+    "Combinação recomendada não é decisão contábil automática."
+  ]
+}

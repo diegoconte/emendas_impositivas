@@ -79,6 +79,8 @@
             }
         }
     </style>
+    <script src="ciclo.js"></script>
+    <script src="enquadramentos.js"></script>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 dark:bg-[#131314] dark:text-[#e3e3e3] flex flex-col antialiased">
 
@@ -473,6 +475,10 @@
                 valor: 'R$ 0,00',
                 secretaria: '',
                 objeto: '',
+                periodo: '',
+                ciclo: window.PrismaCiclo.atual,
+                    emendaId: dadosInstrucao.identificacao.emendaId || '',
+                emendaId: '',
                 manual: false
             },
             pre_processamento: {
@@ -609,7 +615,8 @@
         }
 
         // CARREGA TERMO INICIAL
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
+            await window.PrismaCiclo.pronto;
             // Sincroniza ícone do tema
             if (document.documentElement.classList.contains('dark')) {
                 const icon = document.getElementById('theme-toggle-icon');
@@ -789,7 +796,7 @@
                 <div class="p-4 bg-blue-50 dark:bg-blue-950/40 border-l-4 border-[#003399] dark:border-blue-500 rounded text-xs space-y-1.5">
                     <strong class="text-[#003399] dark:text-blue-300 font-bold block">Origem da Parceria & Identificação Processual</strong>
                     <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
-                        Selecione uma emenda impositiva cadastrada na base de 2026 para carregar os dados cadastrais automaticamente ou opte por <strong>"Preencher em Branco"</strong> para parcerias convencionais (chamamentos gerais, termos de colaboração ou repasses setoriais).
+                        Selecione uma emenda impositiva do ciclo ${window.PrismaCiclo.rotulo} para carregar os dados cadastrais automaticamente ou opte por <strong>"Preencher em Branco"</strong> para parcerias convencionais (chamamentos gerais, termos de colaboração ou repasses setoriais).
                     </p>
                 </div>
 
@@ -834,7 +841,7 @@
 
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Período de Execução Estimado</label>
-                            <input type="text" id="wiz-inp-periodo" value="Exercício de 2026 (12 meses)" class="w-full bg-white dark:bg-[#17181a] border border-slate-300 dark:border-slate-700 rounded p-2 text-xs text-slate-900 dark:text-slate-100 outline-none focus:ring-2 focus:ring-[#003399]">
+                            <input type="text" id="wiz-inp-periodo" value="${iden.periodo || ('Exercício de ' + window.PrismaCiclo.anoExecucao + ' (12 meses)')}" class="w-full bg-white dark:bg-[#17181a] border border-slate-300 dark:border-slate-700 rounded p-2 text-xs text-slate-900 dark:text-slate-100 outline-none focus:ring-2 focus:ring-[#003399]">
                         </div>
                     </div>
 
@@ -1632,6 +1639,7 @@
                 const elVal = document.getElementById('wiz-inp-valor');
                 const elSec = document.getElementById('wiz-inp-secretaria');
                 const elObj = document.getElementById('wiz-inp-objeto');
+                const elPeriodo = document.getElementById('wiz-inp-periodo');
 
                 if (elProc) dadosInstrucao.identificacao.processo = elProc.value.trim();
                 if (elOsc) dadosInstrucao.identificacao.osc = elOsc.value.trim();
@@ -1639,6 +1647,8 @@
                 if (elVal) dadosInstrucao.identificacao.valor = elVal.value.trim();
                 if (elSec) dadosInstrucao.identificacao.secretaria = elSec.value.trim();
                 if (elObj) dadosInstrucao.identificacao.objeto = elObj.value.trim();
+                if (elPeriodo) dadosInstrucao.identificacao.periodo = elPeriodo.value.trim();
+                dadosInstrucao.identificacao.ciclo = window.PrismaCiclo.atual;
             } else if (etapaId === 'pre_processamento') {
                 const txt = document.getElementById('wiz-textarea-documento-bruto');
                 if (txt) dadosInstrucao.pre_processamento.texto_bruto = txt.value;
@@ -1702,6 +1712,8 @@
         function aoSelecionarOrigemEmenda(valor) {
             if (valor === 'EM_BRANCO') {
                 dadosInstrucao.identificacao.origem = 'EM_BRANCO';
+                dadosInstrucao.identificacao.emendaId = '';
+                dadosInstrucao.identificacao.ciclo = window.PrismaCiclo.atual;
                 dadosInstrucao.identificacao.processo = '';
                 dadosInstrucao.identificacao.osc = '';
                 dadosInstrucao.identificacao.cnpj = '';
@@ -1709,12 +1721,14 @@
                 dadosInstrucao.identificacao.secretaria = '';
                 dadosInstrucao.identificacao.objeto = '';
             } else {
-                const achou = listaEmendasCarregadas.find(e => e.id === valor);
+                const achou = window.PrismaCiclo.filtrarDoCiclo(listaEmendasCarregadas).find(e => e.id === valor);
                 if (achou) {
                     dadosInstrucao.identificacao.origem = achou.id;
+                    dadosInstrucao.identificacao.emendaId = achou.id;
+                    dadosInstrucao.identificacao.ciclo = window.PrismaCiclo.atual;
                     dadosInstrucao.identificacao.processo = achou.numero_processo || '';
                     dadosInstrucao.identificacao.osc = achou.beneficiario || '';
-                    dadosInstrucao.identificacao.cnpj = achou.cnpj || '94.888.112/0001-08';
+                    dadosInstrucao.identificacao.cnpj = achou.cnpj || '';
                     dadosInstrucao.identificacao.valor = `R$ ${(achou.valor || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
                     dadosInstrucao.identificacao.secretaria = achou.secretaria || '';
                     dadosInstrucao.identificacao.objeto = achou.objeto || '';
@@ -1930,7 +1944,7 @@
                 `;
             }
 
-            folha.innerHTML = htmlAtoEspecifico;
+            folha.innerHTML = `<p style="font-size:10px;font-family:monospace">Ciclo ${window.PrismaCiclo.rotulo} (${window.PrismaCiclo.atual}) • Período: ${iden.periodo || ('Exercício de ' + window.PrismaCiclo.anoExecucao)}</p>` + htmlAtoEspecifico;
             salvarBackupNuvemEconomico();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -1945,7 +1959,7 @@
                 <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
                 <head>
                     <meta charset='utf-8'>
-                    <title>Laudo MROSC - Horizontina</title>
+                    <title>Laudo MROSC - Horizontina - Ciclo ${window.PrismaCiclo.rotulo}</title>
                     <style>
                         body { font-family: 'Arial', sans-serif; font-size: 11pt; line-height: 1.3; }
                         table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
@@ -1966,7 +1980,7 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            const nomeArq = `Laudo_MROSC_${atoSelecionado ? atoSelecionado.toUpperCase() : 'ATO'}_${new Date().getTime()}.doc`;
+            const nomeArq = `Laudo_MROSC_${window.PrismaCiclo.atual}_${atoSelecionado ? atoSelecionado.toUpperCase() : 'ATO'}_${new Date().getTime()}.doc`;
             link.download = nomeArq;
             document.body.appendChild(link);
             link.click();
@@ -1985,13 +1999,15 @@
                 const snapshot = {
                     data_registro: new Date().toISOString(),
                     ato: atoSelecionado,
+                    ciclo: window.PrismaCiclo.atual,
+                    emendaId: dadosInstrucao.identificacao.emendaId || '',
                     identificacao: dadosInstrucao.identificacao,
                     decisao: dadosInstrucao[atoSelecionado]?.decisao || 'N/A'
                 };
                 // Salva em localStorage para redundância
-                const historicoLocal = JSON.parse(localStorage.getItem('prisma_backup_laudos_mrosc') || '[]');
+                const historicoLocal = JSON.parse(localStorage.getItem(window.PrismaCiclo.chave('prisma_backup_laudos_mrosc')) || '[]');
                 historicoLocal.push(snapshot);
-                localStorage.setItem('prisma_backup_laudos_mrosc', JSON.stringify(historicoLocal));
+                localStorage.setItem(window.PrismaCiclo.chave('prisma_backup_laudos_mrosc'), JSON.stringify(historicoLocal));
             } catch (e) {
                 console.warn("Falha no backup local", e);
             }
@@ -2000,11 +2016,11 @@
         // CARREGA EMENDAS DO CACHE LOCAL / FIREBASE PARA O PASSO 1
         function carregarEmendasParaSelect() {
             try {
-                const cache = localStorage.getItem('emendas_cache_v3');
+                const cache = localStorage.getItem(window.PrismaCiclo.chave('emendas_cache_v4'));
                 if (cache) {
                     const parsed = JSON.parse(cache);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        listaEmendasCarregadas = parsed;
+                    if (Array.isArray(parsed)) {
+                        listaEmendasCarregadas = window.PrismaCiclo.filtrarDoCiclo(parsed);
                     }
                 }
             } catch (e) {

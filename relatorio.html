@@ -50,6 +50,8 @@
             .border-slate-700, .border-slate-700\/50 { border-color: #d1d5db !important; }
         }
     </style>
+    <script src="ciclo.js"></script>
+    <script src="enquadramentos.js"></script>
 </head>
 <body class="min-h-screen p-4 sm:p-8 flex flex-col items-center print:p-0 print:m-0">
 
@@ -138,7 +140,7 @@
 
         const hoje = new Date();
         const opcoesData = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
-        document.getElementById('data-relatorio').textContent = hoje.toLocaleDateString('pt-BR', opcoesData);
+        document.getElementById('data-relatorio').textContent = hoje.toLocaleDateString('pt-BR', opcoesData) + ' • Ciclo ' + window.PrismaCiclo.rotulo + ' (' + window.PrismaCiclo.atual + ')';
 
         const statusFinais = ["Relatório Final e Arquivamento", "Aprovação Final das Contas"];
 
@@ -201,13 +203,15 @@
                     gargalosAgrupados[em.status] = (gargalosAgrupados[em.status] || 0) + 1;
                 });
                 const listaGargalos = Object.entries(gargalosAgrupados).map(([status, qtd]) => `${qtd} processo(s) na etapa de '${status}'`).join('; ');
+                const listaEnquadramentos = Object.entries(dados.enquadramentos || {}).map(([enq, qtd]) => `${qtd} em ${enq}`).join('; ');
 
                 const promptParaIA = `
 Aja como um auditor executivo de gestão pública. Escreva um resumo analítico (parágrafo único, máximo de 3 linhas) sobre a secretaria ${sec}.
-Dados atuais da secretaria:
+Ciclo analisado: ${window.PrismaCiclo.atual} (${window.PrismaCiclo.rotulo}). Dados atuais da secretaria, somente deste ciclo:
 - Total de emendas ativas: ${dados.total}
 - Dependem de aprovação de projeto de engenharia: ${dados.engenharia}
 - São de execução indireta (repasse para entidades parceiras): ${dados.indireta}
+- Enquadramentos contábeis (MCASP): ${listaEnquadramentos || 'Não informado'}.
 - Resumo onde os processos estão parados agora: ${listaGargalos || 'Nenhuma pendência grave detectada'}.
 
 Instruções para a resposta:
@@ -271,6 +275,8 @@ Seja objetivo, analítico e profissional. Não use saudações. Foque em apontar
                 const querySnapshot = await getDocs(collection(db, "emendas"));
                 let emendas = [];
                 querySnapshot.forEach((doc) => emendas.push({ id: doc.id, ...doc.data() }));
+                const emendasDoCiclo = window.PrismaCiclo.filtrarDoCiclo(emendas);
+                emendas.length = 0; emendas.push(...emendasDoCiclo);
 
                 const secretariasMap = {};
 
@@ -285,11 +291,13 @@ Seja objetivo, analítico e profissional. Não use saudações. Foque em apontar
                     
                     if (!secretariasMap[sec]) {
                         secretariasMap[sec] = {
-                            total: 0, engenharia: 0, indireta: 0, concluidas: 0, emendasParadas: []
+                            total: 0, engenharia: 0, indireta: 0, concluidas: 0, emendasParadas: [], enquadramentos: {}
                         };
                     }
 
                     secretariasMap[sec].total++;
+                    const rotuloEnq = window.PrismaEnquadramentos.rotuloDoRegistro(emenda);
+                    secretariasMap[sec].enquadramentos[rotuloEnq] = (secretariasMap[sec].enquadramentos[rotuloEnq] || 0) + 1;
                     if (emenda.projeto_engenharia) secretariasMap[sec].engenharia++;
                     if (emenda.tipo_execucao === "Indireta") secretariasMap[sec].indireta++;
                     
@@ -445,6 +453,7 @@ Seja objetivo, analítico e profissional. Não use saudações. Foque em apontar
                             <div class="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-wider print:text-slate-600">
                                 <span class="text-2xl text-slate-200 leading-none print:text-slate-900">${dados.total}</span> ativas
                             </div>
+                            <div class="text-[10px] text-slate-400 mt-2 normal-case tracking-normal">${Object.entries(dados.enquadramentos || {}).map(([enq,qtd]) => qtd + ' × ' + enq).join('<br>') || 'Enquadramento: Não informado'}</div>
                         </div>
                         <div class="md:w-3/4 w-full">
                             ${textoResumo}
@@ -453,12 +462,12 @@ Seja objetivo, analítico e profissional. Não use saudações. Foque em apontar
                 `;
             });
 
-            container.innerHTML = htmlContent;
+            container.innerHTML = htmlContent || `<div class="bg-slate-800 p-6 rounded-xl border border-slate-700 text-slate-300">Nenhuma emenda no ciclo ${window.PrismaCiclo.rotulo}.</div>`;
             container.classList.remove('hidden');
             container.classList.add('flex');
         }
 
-        gerarRelatorio();
+        window.PrismaCiclo.pronto.then(() => gerarRelatorio());
     </script>
 </body>
 </html>

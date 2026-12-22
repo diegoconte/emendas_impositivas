@@ -59,6 +59,8 @@
             transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
         }
     </style>
+    <script src="ciclo.js"></script>
+    <script src="enquadramentos.js"></script>
 </head>
 <body class="bg-[#131314] min-h-screen text-[#e3e3e3] flex flex-col antialiased">
 
@@ -319,6 +321,10 @@
                         <option value="Cancelada">❌ Canceladas</option>
                     </select>
 
+                    <select id="filtro-enquadramento" title="Enquadramento contábil conforme MCASP" class="w-full sm:w-1/3 block pl-3 pr-8 py-2.5 text-xs border border-[#333537] rounded-xl bg-[#17181a] text-[#e3e3e3] focus:outline-none focus:ring-2 focus:ring-[#8ab4f8] transition">
+                        <option value="">Todos os enquadramentos (MCASP)</option>
+                        <option value="NAO_INFORMADO">Não informado</option>
+                    </select>
                     <div class="w-full sm:w-auto flex items-center bg-[#17181a] border border-[#333537] rounded-xl px-3.5 py-2 gap-4">
                         <div class="flex items-center">
                             <input id="filtro-remanejada" type="checkbox" class="h-4 w-4 text-purple-600 focus:ring-purple-500 border-[#333537] rounded bg-[#1e1f20]">
@@ -512,29 +518,10 @@
                             <div class="md:col-span-2">
                                 <label class="block text-xs font-semibold text-[#9aa0a6] mb-1 flex items-center gap-2">
                                     Enquadramento Contábil 
-                                    <span class="px-2 py-0.5 rounded-md text-[10px] bg-[#17181a] text-[#8ab4f8] border border-[#333537]" title="Baseado nos Arts. 12 e 13 da Lei 4.320/64">Lei 4.320/64</span>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] bg-[#17181a] text-[#8ab4f8] border border-[#333537]" title="MCASP; Lei 4.320/1964 e Portaria STN/SOF 163/2001">MCASP</span>
                                 </label>
-                                <select id="enquadramento" class="w-full p-2.5 bg-[#17181a] border border-[#333537] rounded-xl focus:ring-2 focus:ring-[#8ab4f8] outline-none text-white text-xs" required>
-                                    <option value="">Selecione a classificação econômica da despesa...</option>
-                                    <optgroup label="Despesas Correntes (Custeio e Transferências)" class="text-[#8ab4f8] bg-[#1e1f20]">
-                                        <option value="Material de consumo" class="text-[#e3e3e3] bg-[#17181a]">Material de consumo</option>
-                                        <option value="Outros serviços de terceiros - Pessoa Física" class="text-[#e3e3e3] bg-[#17181a]">Outros serviços de terceiros - Pessoa Física</option>
-                                        <option value="Outros serviços de terceiros - Pessoa Jurídica" class="text-[#e3e3e3] bg-[#17181a]">Outros serviços de terceiros - Pessoa Jurídica</option>
-                                        <option value="Subvenções sociais" class="text-[#e3e3e3] bg-[#17181a]">Subvenções sociais</option>
-                                        <option value="Subvenções econômicas" class="text-[#e3e3e3] bg-[#17181a]">Subvenções econômicas</option>
-                                        <option value="Contribuições" class="text-[#e3e3e3] bg-[#17181a]">Contribuições</option>
-                                        <option value="Outras despesas de pessoal decorrentes de contratos de terceirização" class="text-[#e3e3e3] bg-[#17181a]">Outras despesas de pessoal / Terceirização</option>
-                                    </optgroup>
-                                    <optgroup label="Despesas de Capital (Investimentos, Inversões e Transferências)" class="text-emerald-400 bg-[#1e1f20]">
-                                        <option value="Obras e instalações" class="text-[#e3e3e3] bg-[#17181a]">Obras e instalações</option>
-                                        <option value="Equipamento e material permanente" class="text-[#e3e3e3] bg-[#17181a]">Equipamento e material permanente</option>
-                                        <option value="Aquisição de imóveis" class="text-[#e3e3e3] bg-[#17181a]">Aquisição de imóveis</option>
-                                        <option value="Auxílios" class="text-[#e3e3e3] bg-[#17181a]">Auxílios</option>
-                                        <option value="Material, bem ou serviço de distribuição gratuita" class="text-[#e3e3e3] bg-[#17181a]">Material, bem ou serviço de distribuição gratuita</option>
-                                    </optgroup>
-                                    <optgroup label="Outros" class="text-[#9aa0a6] bg-[#1e1f20]">
-                                        <option value="Outros / Não especificado" class="text-[#e3e3e3] bg-[#17181a]">Outros / Não especificado</option>
-                                    </optgroup>
+                                <select id="enquadramento" class="w-full p-2.5 bg-[#17181a] border border-[#333537] rounded-xl focus:ring-2 focus:ring-[#8ab4f8] outline-none text-white text-xs">
+                                    <option value="">Não informado / selecionar enquadramento (MCASP)</option>
                                 </select>
                             </div>
 
@@ -706,6 +693,19 @@
         </div>
     </div>
 
+    <script>
+        document.addEventListener('enquadramentos-carregados', function () {
+            var sel = document.getElementById('filtro-enquadramento');
+            if (!sel || sel.dataset.populado) return;
+            sel.dataset.populado = '1';
+            window.PrismaEnquadramentos.combinacoes().forEach(function (item) {
+                var op = document.createElement('option');
+                op.value = item.codigo_sem_pontos;
+                op.textContent = item.rotulo;
+                sel.appendChild(op);
+            });
+        });
+    </script>
     <script type="module" src="app.js"></script>
 </body>
 </html>
