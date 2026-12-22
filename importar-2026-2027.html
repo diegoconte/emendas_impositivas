@@ -1,0 +1,52 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Importar emendas 26/27</title><style>body{font-family:system-ui;background:#0b0d10;color:#e5e7eb;margin:0;padding:24px}main{max-width:760px;margin:auto;background:#15181d;border:1px solid #2a2f38;border-radius:16px;padding:24px}button{background:#059669;color:white;border:0;border-radius:10px;padding:14px 20px;font-size:16px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}pre{white-space:pre-wrap;background:#0b0d10;padding:16px;border-radius:10px;min-height:120px}.warn{color:#fbbf24}</style></head><body><main><h1>Importar emendas 26/27</h1><p>Importação autorizada de <strong>98 registros: 94 completos e 4 em branco</strong> para o ciclo <strong>2026-2027</strong>. Em branco só com número: <strong>4, 5, 29 e 65</strong>.</p><p class="warn">A página só grava após login de Diego, Raquel ou Muse, confere o ano público 25/26 e pula qualquer número já existente no ciclo. Não sobrescreve edição manual.</p><p id="user">Verificando login…</p><button id="btn" disabled>Importar 98 registros</button><pre id="log"></pre></main><script type="module">
+import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,getDocs,doc,getDoc,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+    apiKey: "AIzaSyAdHnH9Q6c6GqE8mlhBxcNdcEB6n3G7QvU",
+    authDomain: "emendas-b63d1.firebaseapp.com",
+    projectId: "emendas-b63d1",
+    storageBucket: "emendas-b63d1.firebasestorage.app",
+    messagingSenderId: "819384266831",
+    appId: "1:819384266831:web:d94187838a57bbe0f67a3a",
+    measurementId: "G-YYGZRLDYQD"
+};
+const app=getApps().length?getApp():initializeApp(firebaseConfig);
+const auth=getAuth(app), db=getFirestore(app);
+const allowed=new Set(["diegoconte@horizontina.rs.gov.br","raquelcallegaro@horizontina.rs.gov.br","muse@muse.com"]);
+const btn=document.getElementById('btn'), logEl=document.getElementById('log'), userEl=document.getElementById('user');
+let current=null;
+const log=s=>{logEl.textContent+=s+"\n";};
+onAuthStateChanged(auth,u=>{current=u; const ok=u&&allowed.has((u.email||'').toLowerCase()); userEl.textContent=ok?`Logado como ${u.email}`:'Faça login no Admin com Diego, Raquel ou Muse e volte a esta página.'; btn.disabled=!ok;});
+btn.onclick=async()=>{btn.disabled=true; logEl.textContent='';
+ try{
+  const cfg=await getDoc(doc(db,'configuracoes','portal'));
+  const pub=cfg.exists()?cfg.data().ciclo_publico:null;
+  log('Ano público atual: '+pub);
+  if(pub!=='2025-2026') throw new Error('Ano público não é 2025-2026; importação interrompida.');
+  const payload=await (await fetch('importacao-emendas-2026-2027.json',{cache:'no-store'})).json();
+  if(payload.total!==98||payload.documentos.length!==98) throw new Error('Payload não tem 98 documentos.');
+  const snap=await getDocs(collection(db,'emendas'));
+  const existing=new Set(); let total2627=0;
+  snap.forEach(d=>{const x=d.data(); if(x.ciclo==='2026-2027'){total2627++; existing.add(String(x.numero_emenda));}});
+  log('Existentes 26/27 antes: '+total2627);
+  const batch=writeBatch(db); let created=0, skipped=0;
+  for(const item of payload.documentos){
+    if(existing.has(item.numero_emenda)){skipped++; continue;}
+    const data={...item}; const id=data._document_id; delete data._document_id;
+    data.importado_em=serverTimestamp(); data.importado_por=current.email;
+    batch.set(doc(db,'emendas',id),data); created++;
+  }
+  if(created) await batch.commit();
+  log(`Criados: ${created}; já existentes/pulados: ${skipped}`);
+  const after=await getDocs(collection(db,'emendas')); const nums=[];
+  after.forEach(d=>{const x=d.data(); if(x.ciclo==='2026-2027') nums.push(parseInt(String(x.numero_emenda).split('/')[0],10));});
+  nums.sort((a,b)=>a-b);
+  const missing=[]; for(let i=1;i<=98;i++) if(!nums.includes(i)) missing.push(i);
+  log('Total 26/27 depois: '+nums.length);
+  log('Ausentes 1–98: '+missing.join(', '));
+  log(nums.length===98&&missing.length===0?'IMPORTAÇÃO CONCLUÍDA E CONFERIDA':'CONFERÊNCIA DIVERGENTE — não repetir sem revisar.');
+ }catch(e){log('ERRO: '+(e.message||e));}
+ btn.disabled=false;
+};
+</script></body></html>
