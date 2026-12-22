@@ -955,6 +955,18 @@ if(tabelaCorpo) {
     });
 }
 
+function garantirOpcaoSelect(select, valor, rotulo) {
+    if (!select || valor === null || valor === undefined || valor === '') return;
+    const texto = String(valor);
+    if (!Array.from(select.options).some(op => op.value === texto)) {
+        const op = document.createElement('option');
+        op.value = texto;
+        op.textContent = (rotulo || texto) + ' (valor já cadastrado)';
+        select.appendChild(op);
+    }
+    select.value = texto;
+}
+
 async function preencherModalEdicao(id, somenteLeitura = false) {
     const registroLocal = dadosEmendasGlobais.find(e => e.id === id);
     if (!registroLocal || !CICLO.pertenceAoCiclo(registroLocal)) {
@@ -1016,18 +1028,18 @@ async function preencherModalEdicao(id, somenteLeitura = false) {
     document.getElementById('emenda_id').value = emenda.id;
     document.getElementById('num_processo').value = emenda.numero_processo || '';
     document.getElementById('num_emenda').value = emenda.numero_emenda || '';
-    let pri = emenda.prioridade || ''; 
-    if (pri === '1º Primeiro') pri = '1º Primeira'; 
-    document.getElementById('prioridade').value = pri;
+    let pri = emenda.prioridade || '';
+    if (pri === '1º Primeiro') pri = '1º Primeira';
+    garantirOpcaoSelect(document.getElementById('prioridade'), pri);
 
-    const selBancada = document.getElementById('bancada'); if(emenda.bancada && selBancada) selBancada.value = emenda.bancada;
-    const selVer = document.getElementById('vereador'); if(emenda.vereador && selVer) selVer.value = emenda.vereador;
+    garantirOpcaoSelect(document.getElementById('bancada'), emenda.bancada);
+    garantirOpcaoSelect(document.getElementById('vereador'), emenda.vereador);
 
     const tipoExec = emenda.tipo_execucao || 'Direta';
-    if(selTipoExecucao) selTipoExecucao.value = tipoExec;
+    garantirOpcaoSelect(selTipoExecucao, tipoExec);
     carregarOpcoesStatus(tipoExec);
 
-    const selSec = document.getElementById('sec_executora'); if(emenda.secretaria && selSec) selSec.value = emenda.secretaria;
+    garantirOpcaoSelect(document.getElementById('sec_executora'), emenda.secretaria);
     document.getElementById('beneficiario').value = emenda.beneficiario || '';
     window.PrismaEnquadramentos.preencherSelect(document.getElementById('enquadramento'));
     document.getElementById('enquadramento').value = emenda.enquadramento || '';
@@ -1158,6 +1170,18 @@ if(btnSalvar) {
             ...window.PrismaEnquadramentos.camposParaSalvar(document.getElementById('enquadramento').value)
         };
         Object.assign(novaEmendaData, CICLO.carimbar({}, idEdicao ? emendaOriginalSendoEditada : null));
+        if (idEdicao && emendaOriginalSendoEditada) {
+            // O formulário não edita estes campos importados. Reenviá-los no
+            // update parcial impede que uma edição comum apague a origem do
+            // PDF, a justificativa/objetivo ou o protocolo da Câmara.
+            ['dados_formulario_pdf', 'origem_coleta', 'justificativa', 'objetivo_especifico',
+             '_chave_deduplicacao', '_origem', '_revisao_pendente', 'importado_em', 'importado_por']
+                .forEach(campo => {
+                    if (Object.prototype.hasOwnProperty.call(emendaOriginalSendoEditada, campo)) {
+                        novaEmendaData[campo] = emendaOriginalSendoEditada[campo];
+                    }
+                });
+        }
 
         const btnNormalText = btnSalvar.innerHTML;
         btnSalvar.innerHTML = `<svg class="animate-spin inline-block w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Salvando...`;

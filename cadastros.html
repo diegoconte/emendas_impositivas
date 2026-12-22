@@ -415,11 +415,13 @@
                         <select id="filtro-sec-ppa-cad" onchange="renderizarTabelaPPA()" class="w-full p-2 bg-[#12161f] border border-[#1f2735] rounded-xl text-xs text-white outline-none focus:ring-1 focus:ring-purple-500 cursor-pointer">
                             <option value="">Todas as Secretarias</option>
                             <option value="SMS">SMS • Saúde</option>
-                            <option value="SMECJL">SMECJL • Educação e Esporte</option>
+                            <option value="SME">SME • Educação</option>
+                            <option value="SMECJL">SMECJL • Esporte, Cultura, Juventude e Lazer</option>
                             <option value="SMILT">SMILT • Obras e Infraestrutura</option>
                             <option value="SMDSH">SMDSH • Desenvolvimento Social</option>
                             <option value="SMDE">SMDE • Desenvolvimento Econômico</option>
                             <option value="SMDR">SMDR • Desenvolvimento Rural</option>
+                            <option value="SEPLAG">SEPLAG • Planejamento e Gestão de Projetos</option>
                             <option value="GABINETE">GABINETE • Gabinete do Prefeito</option>
                         </select>
                     </div>
@@ -636,11 +638,13 @@
                         <label class="block font-semibold text-slate-300 mb-1">Secretaria Padrão</label>
                         <select id="ent-sec-padrao" class="w-full p-2.5 bg-[#070809] border border-[#1f2735] rounded-xl text-white outline-none focus:border-emerald-500">
                             <option value="SMS">SMS • Saúde</option>
-                            <option value="SMECJL">SMECJL • Educação e Esporte</option>
+                            <option value="SME">SME • Educação</option>
+                            <option value="SMECJL">SMECJL • Esporte, Cultura, Juventude e Lazer</option>
                             <option value="SMILT">SMILT • Obras e Infraestrutura</option>
                             <option value="SMDSH">SMDSH • Desenvolvimento Social</option>
                             <option value="SMDE">SMDE • Desenvolvimento Econômico</option>
                             <option value="SMDR">SMDR • Desenvolvimento Rural</option>
+                            <option value="SEPLAG">SEPLAG • Planejamento e Gestão de Projetos</option>
                             <option value="GABINETE">GABINETE • Gabinete do Prefeito</option>
                         </select>
                     </div>
@@ -674,7 +678,8 @@
                         <label class="block font-semibold text-slate-300 mb-1">Secretaria Gestora *</label>
                         <select id="ppa-sec" class="w-full p-2.5 bg-[#070809] border border-[#1f2735] rounded-xl text-white outline-none focus:border-blue-500">
                             <option value="SMS">SMS • Saúde</option>
-                            <option value="SMECJL">SMECJL • Educação e Esporte</option>
+                            <option value="SME">SME • Educação</option>
+                            <option value="SMECJL">SMECJL • Esporte, Cultura, Juventude e Lazer</option>
                             <option value="SMILT">SMILT • Infraestrutura (Obras)</option>
                             <option value="SMDSH">SMDSH • Desenvolvimento Social</option>
                             <option value="SMDE">SMDE • Desenvolvimento Econômico</option>
@@ -732,11 +737,13 @@
                         <label class="block font-semibold text-slate-300 mb-1">Secretaria *</label>
                         <select id="dot-sec" class="w-full p-2 bg-[#070809] border border-[#1f2735] rounded-xl text-white outline-none focus:border-amber-500">
                             <option value="SMS">SMS</option>
+                            <option value="SME">SME</option>
                             <option value="SMECJL">SMECJL</option>
                             <option value="SMILT">SMILT</option>
                             <option value="SMDSH">SMDSH</option>
                             <option value="SMDE">SMDE</option>
                             <option value="SMDR">SMDR</option>
+                            <option value="SEPLAG">SEPLAG</option>
                             <option value="FAZENDA">FAZENDA</option>
                             <option value="GABINETE">GABINETE</option>
                         </select>
@@ -870,13 +877,14 @@
                 { id: "VER_09", nome: "Cleiton Niesciur", partidoId: "PART_CID", email: "cleiton.niesciur@camarahorizontina.rs.gov.br", status: "Ativo" }
             ],
             secretarias: [
-                { id: "SMS", nome: "Secretaria Municipal de Saúde", orgaoCod: "08" },
+                { id: "SMS", nome: "Secretaria Municipal de Saúde", orgaoCod: "07" },
+                { id: "SME", nome: "Secretaria Municipal de Educação", orgaoCod: "08" },
                 { id: "SMECJL", nome: "Secretaria de Esporte, Cultura, Juventude e Lazer", orgaoCod: "12" },
                 { id: "SMILT", nome: "Secretaria de Infraestrutura, Logística e Trânsito", orgaoCod: "06" },
                 { id: "SMDSH", nome: "Secretaria de Desenvolvimento Social e Habitação", orgaoCod: "09" },
                 { id: "SMDE", nome: "Secretaria de Desenvolvimento Econômico e Indústria", orgaoCod: "10" },
-                { id: "SMDR", nome: "Secretaria de Desenvolvimento Rural e Agricultura", orgaoCod: "07" },
-                { id: "SEPLAG", nome: "Secretaria de Planejamento e Gestão de Projetos", orgaoCod: "05" },
+                { id: "SMDR", nome: "Secretaria de Desenvolvimento Rural e Agricultura", orgaoCod: "11" },
+                { id: "SEPLAG", nome: "Secretaria de Planejamento e Gestão de Projetos", orgaoCod: "03" },
                 { id: "GABINETE", nome: "Gabinete do Prefeito", orgaoCod: "02" }
             ],
             entidades: [
@@ -889,8 +897,8 @@
             ],
             ppa: [
                 { id: "PPA_SMECJL_01", secretaria: "SMECJL", orgaoCod: "12", orgaoNome: "Sec.mun.de Esporte Cultura Juven. Lazer", unidadeCod: "003", unidadeNome: "Departamento de Esporte e Lazer", funcaoCod: "0027", funcaoNome: "Desporto e Lazer", subfuncaoCod: "0812", subfuncaoNome: "Desporto Comunitário", programaCod: "0074", programaNome: "GESTÃO ADMINISTRATIVA - SMECJL", acao: "2237", acaoDesc: "MANUT.DOS EVENTOS E ATIVIDADES ESPOTIVAS, AMADORAS, TRADICIONAIS E DA JUVENTUDE DO MUNICIPIO.", corede: "Eixo 03: Educação, Ciência, Tecnologia e Formação Docente" },
-                { id: "PPA_SMS_01", secretaria: "SMS", orgaoCod: "08", orgaoNome: "Secretaria Municipal de Saúde", unidadeCod: "001", unidadeNome: "Fundo Municipal de Saúde", funcaoCod: "0010", funcaoNome: "Saúde", subfuncaoCod: "0301", subfuncaoNome: "Atenção Básica", programaCod: "0010", programaNome: "SAÚDE PARA TODOS", acao: "2042", acaoDesc: "Apoio e Qualificação dos Serviços Especializados de Reabilitação Física, Intelectual e TEA", corede: "Eixo 02: Saúde, Inclusão Social e Qualidade de Vida Regional" },
-                { id: "PPA_SMS_02", secretaria: "SMS", orgaoCod: "08", orgaoNome: "Secretaria Municipal de Saúde", unidadeCod: "001", unidadeNome: "Fundo Municipal de Saúde", funcaoCod: "0010", funcaoNome: "Saúde", subfuncaoCod: "0302", subfuncaoNome: "Assistência Hospitalar e Ambulatorial", programaCod: "0010", programaNome: "SAÚDE PARA TODOS", acao: "1018", acaoDesc: "Modernização Tecnológica e Aquisição de Equipamentos Hospitalares de Média e Alta Complexidade", corede: "Eixo 02: Saúde, Inclusão Social e Qualidade de Vida Regional" },
+                { id: "PPA_SMS_01", secretaria: "SMS", orgaoCod: "07", orgaoNome: "Secretaria Municipal de Saúde", unidadeCod: "001", unidadeNome: "Fundo Municipal de Saúde", funcaoCod: "0010", funcaoNome: "Saúde", subfuncaoCod: "0301", subfuncaoNome: "Atenção Básica", programaCod: "0010", programaNome: "SAÚDE PARA TODOS", acao: "2042", acaoDesc: "Apoio e Qualificação dos Serviços Especializados de Reabilitação Física, Intelectual e TEA", corede: "Eixo 02: Saúde, Inclusão Social e Qualidade de Vida Regional" },
+                { id: "PPA_SMS_02", secretaria: "SMS", orgaoCod: "07", orgaoNome: "Secretaria Municipal de Saúde", unidadeCod: "001", unidadeNome: "Fundo Municipal de Saúde", funcaoCod: "0010", funcaoNome: "Saúde", subfuncaoCod: "0302", subfuncaoNome: "Assistência Hospitalar e Ambulatorial", programaCod: "0010", programaNome: "SAÚDE PARA TODOS", acao: "1018", acaoDesc: "Modernização Tecnológica e Aquisição de Equipamentos Hospitalares de Média e Alta Complexidade", corede: "Eixo 02: Saúde, Inclusão Social e Qualidade de Vida Regional" },
                 { id: "PPA_SMILT_01", secretaria: "SMILT", orgaoCod: "06", orgaoNome: "Sec. Infraestrutura, Logística e Trânsito", unidadeCod: "001", unidadeNome: "Divisão de Obras e Vias Públicas", funcaoCod: "0015", funcaoNome: "Urbanismo", subfuncaoCod: "0451", subfuncaoNome: "Infraestrutura Urbana", programaCod: "0030", programaNome: "INFRAESTRUTURA INTEGRADA", acao: "1035", acaoDesc: "Pavimentação Asfáltica, Drenagem Pluvial e Qualificação de Vias Urbanas", corede: "Eixo 04: Infraestrutura, Sustentabilidade e Meio Ambiente" },
                 { id: "PPA_SMDSH_01", secretaria: "SMDSH", orgaoCod: "09", orgaoNome: "Sec. de Desenvolvimento Social e Habitação", unidadeCod: "001", unidadeNome: "Fundo Municipal de Assistência Social", funcaoCod: "0008", funcaoNome: "Assistência Social", subfuncaoCod: "0244", subfuncaoNome: "Assistência Comunitária", programaCod: "0040", programaNome: "ACOLHIMENTO E CIDADANIA", acao: "2072", acaoDesc: "Serviço de Convivência e Fortalecimento de Vínculos para Crianças e Idosos", corede: "Eixo 02: Saúde, Inclusão Social e Qualidade de Vida Regional" },
                 { id: "PPA_SMDE_01", secretaria: "SMDE", orgaoCod: "10", orgaoNome: "Sec. Desenvolvimento Econômico e Indústria", unidadeCod: "001", unidadeNome: "Departamento de Indústria e Comércio", funcaoCod: "0022", funcaoNome: "Indústria", subfuncaoCod: "0661", subfuncaoNome: "Promoção Industrial", programaCod: "0050", programaNome: "DESENVOLVIMENTO ECONÔMICO", acao: "2085", acaoDesc: "Qualificação Profissional Tecnológica na Cadeia Metalmecânica e Agroindustrial", corede: "Eixo 01: Inovação, Indústria Metalmecânica e Emprego Regional" }
@@ -907,6 +915,28 @@
         };
 
         let baseCadastros = carregarBaseCadastros();
+
+        function garantirCatalogoSecretarias(base) {
+            if (!base || typeof base !== 'object') return base;
+            if (!Array.isArray(base.secretarias)) base.secretarias = [];
+            const oficiais = [
+                { id: "GABINETE", nome: "Gabinete do Prefeito", orgaoCod: "02" },
+                { id: "SEPLAG", nome: "Secretaria de Planejamento e Gestão de Projetos", orgaoCod: "03" },
+                { id: "SMILT", nome: "Secretaria de Infraestrutura, Logística e Trânsito", orgaoCod: "06" },
+                { id: "SMS", nome: "Secretaria Municipal de Saúde", orgaoCod: "07" },
+                { id: "SME", nome: "Secretaria Municipal de Educação", orgaoCod: "08" },
+                { id: "SMDSH", nome: "Secretaria de Desenvolvimento Social e Habitação", orgaoCod: "09" },
+                { id: "SMDE", nome: "Secretaria de Desenvolvimento Econômico e Indústria", orgaoCod: "10" },
+                { id: "SMDR", nome: "Secretaria de Desenvolvimento Rural e Agricultura", orgaoCod: "11" },
+                { id: "SMECJL", nome: "Secretaria de Esporte, Cultura, Juventude e Lazer", orgaoCod: "12" }
+            ];
+            oficiais.forEach(oficial => {
+                const atual = base.secretarias.find(item => item && item.id === oficial.id);
+                if (atual) Object.assign(atual, oficial);
+                else base.secretarias.push({ ...oficial });
+            });
+            return base;
+        }
 
         function carregarBaseCadastros() {
             try {
@@ -928,13 +958,13 @@
                         if (!p.dotacoes || p.dotacoes.length === 0) p.dotacoes = BASE_PADRAO_HORIZONTINA.dotacoes;
                         if (!p.entidades || p.entidades.length === 0) p.entidades = BASE_PADRAO_HORIZONTINA.entidades;
                         if (!p.partidos || p.partidos.length === 0) p.partidos = BASE_PADRAO_HORIZONTINA.partidos;
-                        return p;
+                        return garantirCatalogoSecretarias(p);
                     }
                 }
             } catch (e) {
                 console.warn("Falha ao ler base local:", e);
             }
-            return JSON.parse(JSON.stringify(BASE_PADRAO_HORIZONTINA));
+            return garantirCatalogoSecretarias(JSON.parse(JSON.stringify(BASE_PADRAO_HORIZONTINA)));
         }
 
         function formatarMoeda(val) {
@@ -1678,8 +1708,8 @@
                     if (docSnap.exists) {
                         const d = docSnap.data();
                         if (d) {
-                            baseCadastros = d;
-                            localStorage.setItem(STORAGE_KEY_CADASTROS, JSON.stringify(d));
+                            baseCadastros = garantirCatalogoSecretarias(d);
+                            localStorage.setItem(STORAGE_KEY_CADASTROS, JSON.stringify(baseCadastros));
                             window.dispatchEvent(new Event("storage"));
                             carregarParametrosRCLDoAno();
                             renderizarPartidosEVereadores();
@@ -1707,7 +1737,7 @@
             const dotacoesNovas = Array.isArray(resultado.dotacoes) ? resultado.dotacoes : [];
             const dotacoesOutroCiclo = (atual.dotacoes || []).filter(d => !window.PrismaCiclo.catalogoPertenceAoCiclo(d) && !dotacoesNovas.some(n => n.id === d.id));
             resultado.dotacoes = [...dotacoesNovas, ...dotacoesOutroCiclo];
-            return resultado;
+            return garantirCatalogoSecretarias(resultado);
         }
 
         function exportarBaseJSON() {
@@ -1797,8 +1827,8 @@
                     if (docSnap.exists) {
                         const d = docSnap.data();
                         if (d && Array.isArray(d.vereadores) && d.vereadores.length > 0) {
-                            baseCadastros = d;
-                            localStorage.setItem(STORAGE_KEY_CADASTROS, JSON.stringify(d));
+                            baseCadastros = garantirCatalogoSecretarias(d);
+                            localStorage.setItem(STORAGE_KEY_CADASTROS, JSON.stringify(baseCadastros));
                             carregarParametrosRCLDoAno();
                             renderizarPartidosEVereadores();
                             renderizarTabelaEntidades();

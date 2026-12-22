@@ -910,13 +910,14 @@
                 { id: "VER_09", nome: "Cleiton Niesciur", partidoId: "PART_CID" }
             ],
             secretarias: [
-                { id: "SMS", nome: "Secretaria Municipal de Saúde", orgaoCod: "08" },
+                { id: "SMS", nome: "Secretaria Municipal de Saúde", orgaoCod: "07" },
+                { id: "SME", nome: "Secretaria Municipal de Educação", orgaoCod: "08" },
                 { id: "SMECJL", nome: "Secretaria de Esporte, Cultura, Juventude e Lazer", orgaoCod: "12" },
                 { id: "SMILT", nome: "Secretaria de Infraestrutura, Logística e Trânsito", orgaoCod: "06" },
                 { id: "SMDSH", nome: "Secretaria de Desenvolvimento Social e Habitação", orgaoCod: "09" },
                 { id: "SMDE", nome: "Secretaria de Desenvolvimento Econômico e Indústria", orgaoCod: "10" },
-                { id: "SMDR", nome: "Secretaria de Desenvolvimento Rural e Agricultura", orgaoCod: "07" },
-                { id: "SEPLAG", nome: "Secretaria de Planejamento e Gestão de Projetos", orgaoCod: "05" },
+                { id: "SMDR", nome: "Secretaria de Desenvolvimento Rural e Agricultura", orgaoCod: "11" },
+                { id: "SEPLAG", nome: "Secretaria de Planejamento e Gestão de Projetos", orgaoCod: "03" },
                 { id: "GABINETE", nome: "Gabinete do Prefeito", orgaoCod: "02" }
             ],
             entidades: [],
@@ -924,17 +925,28 @@
             dotacoes: []
         };
 
+        function garantirCatalogoSecretarias(base) {
+            if (!base || typeof base !== 'object') return base;
+            if (!Array.isArray(base.secretarias)) base.secretarias = [];
+            (BASE_PADRAO_HORIZONTINA.secretarias || []).forEach(oficial => {
+                const atual = base.secretarias.find(item => item && item.id === oficial.id);
+                if (atual) Object.assign(atual, oficial);
+                else base.secretarias.push({ ...oficial });
+            });
+            return base;
+        }
+
         function carregarBaseCentral() {
             try {
                 const s = localStorage.getItem(STORAGE_KEY_CADASTROS);
                 if (s) {
                     const parsed = JSON.parse(s);
                     if (parsed && Array.isArray(parsed.vereadores) && parsed.vereadores.length > 0) {
-                        return parsed;
+                        return garantirCatalogoSecretarias(parsed);
                     }
                 }
             } catch(e) {}
-            return JSON.parse(JSON.stringify(BASE_PADRAO_HORIZONTINA));
+            return garantirCatalogoSecretarias(JSON.parse(JSON.stringify(BASE_PADRAO_HORIZONTINA)));
         }
 
         function carregarEmendasLocal() {
@@ -1323,7 +1335,7 @@ Responda ESTRITAMENTE em formato JSON:
   "valor": 0.00,
   "beneficiario": "Nome sugerido da entidade ou secretaria",
   "tipo_execucao": "Indireta" ou "Direta",
-  "secretaria": "SMS", "SMECJL", "SMILT", "SMDSH", "SMDE", "SMDR", "SEPLAG" ou "GABINETE",
+  "secretaria": "SMS", "SME", "SMECJL", "SMILT", "SMDSH", "SMDE", "SMDR", "SEPLAG" ou "GABINETE",
   "rubrica_sugerida": "3.3.50.41 - Contribuições", "3.3.50.43 - Subvenções Sociais", "4.4.50.42 - Auxílios", "4.4.90.51 - Obras e Instalações" ou "Incompatível",
   "justificativa_sugerida": "Redação formal demonstrando interesse público continuado ou instruções de reestruturação necessária",
   "objetivo_especifico": "Objetivo técnico mensurável",

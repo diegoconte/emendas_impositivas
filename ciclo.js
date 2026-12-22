@@ -289,20 +289,29 @@
         var existente = document.getElementById('seletor-ciclo-global');
         if (existente) existente.remove();
         if (!decisaoConcluida || !podeTrocar || !paginaInternaPermitida() || !document.body) return false;
-        var caixa = document.createElement('div');
+        var caixa = document.createElement('section');
         caixa.id = 'seletor-ciclo-global';
         caixa.setAttribute('role', 'group');
-        caixa.setAttribute('aria-label', 'Ciclo das emendas');
+        caixa.setAttribute('aria-label', 'Troca de ano das emendas');
+        caixa.dataset.posicao = 'fim-da-pagina';
+        // Bloco comum no fim do documento: sem fixed/sticky, sem overlay e
+        // sem cobrir cabeçalho, conteúdo, botões ou rodapé da página.
         caixa.style.cssText = [
-            'position:fixed', 'top:10px', 'left:50%', 'transform:translateX(-50%)',
-            'z-index:2147483000', 'display:flex', 'align-items:center', 'gap:6px', 'flex-wrap:wrap', 'justify-content:center', 'max-width:96vw',
-            'padding:5px 8px', 'border-radius:14px', 'background:rgba(15,23,42,.96)',
+            'position:static', 'clear:both', 'box-sizing:border-box',
+            'width:min(1100px,calc(100% - 32px))', 'margin:32px auto 24px',
+            'display:flex', 'align-items:center', 'gap:8px', 'flex-wrap:wrap', 'justify-content:center',
+            'padding:14px 16px', 'border-radius:14px', 'background:rgba(15,23,42,.96)',
             'color:#e2e8f0', 'border:1px solid rgba(148,163,184,.45)',
-            'box-shadow:0 8px 24px rgba(0,0,0,.28)', 'font:600 12px system-ui,sans-serif'
+            'font:600 13px system-ui,sans-serif', 'line-height:1.35', 'text-align:center'
         ].join(';');
 
+        var titulo = document.createElement('strong');
+        titulo.textContent = 'Troca de ano';
+        caixa.appendChild(titulo);
+
         var rotulo = document.createElement('span');
-        rotulo.textContent = 'Você vê';
+        rotulo.id = 'ciclo-atual-estado';
+        rotulo.textContent = 'Você vê: ' + infoAtual.rotulo;
         caixa.appendChild(rotulo);
 
         CICLOS.forEach(function (c) {
@@ -313,8 +322,8 @@
             botao.dataset.ciclo = c.id;
             botao.setAttribute('aria-pressed', c.id === atual ? 'true' : 'false');
             botao.style.cssText = [
-                'border:0', 'border-radius:999px', 'padding:4px 10px', 'cursor:pointer',
-                'font:700 12px system-ui,sans-serif',
+                'border:0', 'border-radius:999px', 'padding:7px 14px', 'cursor:pointer',
+                'font:700 13px system-ui,sans-serif',
                 c.id === atual ? 'background:#059669;color:#fff' : 'background:#1e293b;color:#cbd5e1'
             ].join(';');
             botao.addEventListener('click', function () { trocar(c.id); });
@@ -324,7 +333,7 @@
         var infoPublico = cicloPorId(publico);
         var estado = document.createElement('span');
         estado.id = 'ciclo-publico-estado';
-        estado.textContent = 'Todos veem ' + (infoPublico ? infoPublico.rotulo : publico);
+        estado.textContent = 'Todos veem: ' + (infoPublico ? infoPublico.rotulo : publico);
         estado.style.cssText = 'color:#fbbf24;font-weight:700';
         caixa.appendChild(estado);
 
@@ -333,9 +342,15 @@
             publicar.type = 'button';
             publicar.id = 'btn-tornar-ciclo-publico';
             publicar.textContent = 'Tornar este o ano visível para todos';
-            publicar.style.cssText = 'border:0;border-radius:999px;padding:4px 10px;cursor:pointer;font:700 12px system-ui,sans-serif;background:#d97706;color:#fff';
+            publicar.style.cssText = 'border:0;border-radius:999px;padding:7px 14px;cursor:pointer;font:700 13px system-ui,sans-serif;background:#d97706;color:#fff';
             publicar.addEventListener('click', function () { definirCicloPublico(atual); });
             caixa.appendChild(publicar);
+        } else {
+            var jaPublico = document.createElement('span');
+            jaPublico.id = 'ciclo-ja-publico-estado';
+            jaPublico.textContent = 'Este já é o ano visível para todos.';
+            jaPublico.style.cssText = 'color:#86efac;font-weight:700';
+            caixa.appendChild(jaPublico);
         }
 
         document.body.appendChild(caixa);
