@@ -1,0 +1,54 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Corrigir processos 26/27</title><style>body{font-family:system-ui;background:#0b0d10;color:#e5e7eb;margin:0;padding:24px}main{max-width:760px;margin:auto;background:#15181d;border:1px solid #2a2f38;border-radius:16px;padding:24px}button{background:#059669;color:white;border:0;border-radius:10px;padding:14px 20px;font-size:16px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}pre{white-space:pre-wrap;background:#0b0d10;padding:16px;border-radius:10px;min-height:140px}.warn{color:#fbbf24}</style></head><body><main><h1>Corrigir processos 26/27</h1><p>Correção autorizada: limpar <strong>numero_processo</strong> das emendas completas do ciclo <strong>2026-2027</strong>, porque nenhum processo foi aberto ainda.</p><p class="warn">Só limpa quando o valor atual é exatamente o protocolo da Câmara preservado em origem_coleta.protocolo. Processo diferente lançado depois é preservado. Não altera 4, 5, 29, 65, 25/26, valores, status nem o ano público.</p><p id="user">Verificando login…</p><button id="btn" disabled>Limpar processos indevidos</button><pre id="log"></pre></main><script type="module">
+import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,getDocs,doc,getDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyAdHnH9Q6c6GqE8mlhBxcNdcEB6n3G7QvU",authDomain:"emendas-b63d1.firebaseapp.com",projectId:"emendas-b63d1",storageBucket:"emendas-b63d1.firebasestorage.app",messagingSenderId:"819384266831",appId:"1:819384266831:web:d94187838a57bbe0f67a3a",measurementId:"G-YYGZRLDYQD"};
+const app=getApps().length?getApp():initializeApp(firebaseConfig);
+const auth=getAuth(app),db=getFirestore(app);
+const allowed=new Set(["diegoconte@horizontina.rs.gov.br","raquelcallegaro@horizontina.rs.gov.br","muse@muse.com"]);
+const blank=new Set([4,5,29,65]);
+const btn=document.getElementById('btn'),logEl=document.getElementById('log'),userEl=document.getElementById('user');
+let current=null;
+const log=s=>{logEl.textContent+=s+"\n";};
+const num=x=>parseInt(String(x.numero_emenda||'').split('/')[0],10);
+const protocolo=x=>String((x.origem_coleta&&x.origem_coleta.protocolo)||'');
+const indevido=x=>x.ciclo==='2026-2027'&&!blank.has(num(x))&&String(x.numero_processo||'')!==''&&String(x.numero_processo||'')===protocolo(x);
+onAuthStateChanged(auth,u=>{current=u;const ok=u&&allowed.has((u.email||'').toLowerCase());userEl.textContent=ok?`Logado como ${u.email}`:'Faça login no Admin com Diego, Raquel ou Muse e volte a esta página.';btn.disabled=!ok;});
+btn.onclick=async()=>{btn.disabled=true;logEl.textContent='';
+ try{
+  const cfg=await getDoc(doc(db,'configuracoes','portal'));
+  const pub=cfg.exists()?cfg.data().ciclo_publico:null;
+  log('Ano público atual: '+pub);
+  if(pub!=='2025-2026')throw new Error('Ano público não é 2025-2026; correção interrompida.');
+  const snap=await getDocs(collection(db,'emendas'));
+  const all=[];snap.forEach(d=>all.push({id:d.id,...d.data()}));
+  const cycle=all.filter(x=>x.ciclo==='2026-2027');
+  const targets=cycle.filter(indevido);
+  const preserved=cycle.filter(x=>!blank.has(num(x))&&String(x.numero_processo||'')!==''&&String(x.numero_processo||'')!==protocolo(x));
+  log('Total 26/27 antes: '+cycle.length);
+  log('Processos indevidos iguais ao protocolo: '+targets.length);
+  log('Processos diferentes preservados: '+preserved.length);
+  if(cycle.length!==98)throw new Error('Total 26/27 diferente de 98; correção interrompida sem gravar.');
+  const batch=writeBatch(db);
+  for(const x of targets)batch.update(doc(db,'emendas',x.id),{numero_processo:''});
+  if(targets.length)await batch.commit();
+  log('Limpos nesta execução: '+targets.length);
+  const afterSnap=await getDocs(collection(db,'emendas'));
+  const after=[];afterSnap.forEach(d=>after.push({id:d.id,...d.data()}));
+  const afterCycle=after.filter(x=>x.ciclo==='2026-2027');
+  const remaining=afterCycle.filter(indevido);
+  const complete=afterCycle.filter(x=>!blank.has(num(x)));
+  const protocolKept=complete.filter(x=>protocolo(x)!=='').length;
+  const blankKept=[4,5,29,65].filter(n=>afterCycle.some(x=>num(x)===n&&!x.numero_processo)).length;
+  const cfg2=await getDoc(doc(db,'configuracoes','portal'));
+  const pub2=cfg2.exists()?cfg2.data().ciclo_publico:null;
+  log('Total 26/27 depois: '+afterCycle.length);
+  log('Restantes iguais ao protocolo: '+remaining.length);
+  log('Protocolos de origem preservados: '+protocolKept+'/94');
+  log('Registros em branco sem processo: '+blankKept+'/4');
+  log('Ano público depois: '+pub2);
+  log(afterCycle.length===98&&remaining.length===0&&protocolKept===94&&blankKept===4&&pub2==='2025-2026'?'CORREÇÃO CONCLUÍDA E CONFERIDA':'CONFERÊNCIA DIVERGENTE — não repetir sem revisar.');
+ }catch(e){log('ERRO: '+(e.message||e));}
+ btn.disabled=false;
+};
+</script></body></html>
