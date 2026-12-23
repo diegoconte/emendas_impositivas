@@ -465,7 +465,7 @@ function aplicarFiltrosEOrdenacao() {
         let passaBusca = true;
         if (busca) {
             const textoBusca = `
-                ${emenda.numero_processo || ''} ${emenda.link_processo_ipm || ''} ${emenda.requerente_processo || ''} ${emenda.numero_requerente_processo || ''} 
+                ${emenda.numero_processo || ''} ${emenda.link_processo_ipm || ''} ${emenda.requerente_processo || ''} ${emenda.cnpj_requerente_processo || ''} 
                 ${emenda.numero_emenda || ''} 
                 ${emenda.beneficiario || ''} 
                 ${emenda.objeto || ''} 
@@ -648,7 +648,7 @@ function renderizarTabela(dados) {
         const btnExcluirHtml = podeExcluir ? `<button type="button" class="btn-excluir flex items-center gap-1.5 px-3 py-1.5 bg-red-900/20 hover:bg-red-900/40 text-red-400 font-medium rounded-md transition text-xs shadow-sm border border-red-800/30" title="Excluir Emenda Definitivamente" data-id="${emenda.id}"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg> Excluir</button>` : '';
 
         tr.innerHTML = `
-            <td class="px-6 py-4"><div class="text-sm font-bold text-slate-200">${emenda.numero_processo ? escaparHtmlAdmin(emenda.numero_processo) : 'Processo ainda não aberto'}</div>${emenda.numero_processo || emenda.link_processo_ipm ? `<a href="${escaparHtmlAdmin(emenda.link_processo_ipm && linkProcessoIpmValido(emenda.link_processo_ipm) ? emenda.link_processo_ipm : URL_CONSULTA_PROCESSO_IPM)}" target="_blank" rel="noopener noreferrer" data-copiar-consulta-processo="${escaparHtmlAdmin(dadosConsultaProcesso(emenda).texto)}" title="Abre a consulta oficial do IPM e copia processo + requerente para colar" class="text-[11px] text-blue-400 hover:underline">Processo digital IPM${emenda.numero_processo ? ' nº ' + escaparHtmlAdmin(emenda.numero_processo) : ''} — consultar trâmites e documentos</a><div class="text-[10px] text-slate-500">Requerente: ${escaparHtmlAdmin(dadosConsultaProcesso(emenda).requerente)}${dadosConsultaProcesso(emenda).numeroRequerente ? ' · nº ' + escaparHtmlAdmin(dadosConsultaProcesso(emenda).numeroRequerente) : ''}</div>` : ''}<div class="text-xs text-slate-500">${emenda.numero_emenda || '-'}</div>${prioridadeHtml} ${badgeRemanejada} ${badgeEngenharia} ${badgeGrupo}</td>
+            <td class="px-6 py-4"><div class="text-sm font-bold text-slate-200">${emenda.numero_processo ? escaparHtmlAdmin(emenda.numero_processo) : 'Processo ainda não aberto'}</div>${emenda.numero_processo || emenda.link_processo_ipm ? `<a href="${escaparHtmlAdmin(emenda.link_processo_ipm && linkProcessoIpmValido(emenda.link_processo_ipm) ? emenda.link_processo_ipm : URL_CONSULTA_PROCESSO_IPM)}" target="_blank" rel="noopener noreferrer" data-copiar-consulta-processo="${escaparHtmlAdmin(dadosConsultaProcesso(emenda).texto)}" title="Abre a consulta oficial do IPM e copia processo + requerente para colar" class="text-[11px] text-blue-400 hover:underline">Processo digital IPM${emenda.numero_processo ? ' nº ' + escaparHtmlAdmin(emenda.numero_processo) : ''} — consultar trâmites e documentos</a><div class="text-[10px] text-slate-500">Requerente: ${escaparHtmlAdmin(dadosConsultaProcesso(emenda).requerente)}${dadosConsultaProcesso(emenda).numeroRequerente ? ' · CPF/CNPJ ' + escaparHtmlAdmin(dadosConsultaProcesso(emenda).numeroRequerente) : ''}</div>` : ''}<div class="text-xs text-slate-500">${emenda.numero_emenda || '-'}</div>${prioridadeHtml} ${badgeRemanejada} ${badgeEngenharia} ${badgeGrupo}</td>
             <td class="px-6 py-4"><div class="text-sm text-slate-200 font-medium">${emenda.bancada || '-'}</div><div class="text-xs text-slate-500">${emenda.vereador || '-'}</div></td>
             <td class="px-6 py-4"><div class="text-sm font-medium text-slate-300" title="${emenda.beneficiario}">${(emenda.beneficiario || '-').length > 25 ? (emenda.beneficiario || '-').substring(0,25) + '...' : (emenda.beneficiario || '-')}</div><div class="text-xs text-slate-500 font-mono mt-0.5">${tipoExec} • <span class="text-blue-400 font-bold">${emenda.secretaria || 'Sem Sec.'}</span><br><span class="text-[10px] text-slate-500">${window.PrismaEnquadramentos.rotuloDoRegistro(emenda)}</span></div></td>
             <td class="px-6 py-4 text-sm font-bold text-emerald-400 whitespace-nowrap">R$ ${(emenda.valor || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
@@ -787,11 +787,12 @@ function atualizarVisibilidadeObjetoControle(emenda) {
 
 const URL_CONSULTA_PROCESSO_IPM = 'https://horizontina.atende.net/autoatendimento/servicos/consulta-de-processo-digital/detalhar/1';
 const REQUERENTE_PADRAO_PROCESSO = 'Câmara Municipal de Vereadores';
+const CNPJ_REQUERENTE_PADRAO_PROCESSO = '04.972.843/0001-00'; // Câmara de Horizontina, fonte PNCP
 function dadosConsultaProcesso(emenda) {
     const processo = String(emenda?.numero_processo || '').trim();
     const requerente = String(emenda?.requerente_processo || REQUERENTE_PADRAO_PROCESSO).trim();
-    const numeroRequerente = String(emenda?.numero_requerente_processo || '').trim();
-    return { processo, requerente, numeroRequerente, texto: [processo && ('Processo: ' + processo), requerente && ('Requerente: ' + requerente), numeroRequerente && ('Nº do requerente: ' + numeroRequerente)].filter(Boolean).join(' | ') };
+    const numeroRequerente = String(emenda?.cnpj_requerente_processo || emenda?.numero_requerente_processo || CNPJ_REQUERENTE_PADRAO_PROCESSO).trim();
+    return { processo, requerente, numeroRequerente, texto: [processo && ('Número/ano: ' + processo), requerente && ('Requerente: ' + requerente), numeroRequerente && ('CPF/CNPJ do Requerente: ' + numeroRequerente)].filter(Boolean).join(' | ') };
 }
 function linkProcessoIpmValido(valor) {
     const v = String(valor ?? '').trim();
@@ -1166,7 +1167,7 @@ async function preencherModalEdicao(id, somenteLeitura = false) {
     document.getElementById('num_processo').value = emenda.numero_processo || '';
     document.getElementById('link_processo_ipm').value = emenda.link_processo_ipm || '';
     document.getElementById('requerente_processo').value = emenda.requerente_processo || REQUERENTE_PADRAO_PROCESSO;
-    document.getElementById('numero_requerente_processo').value = emenda.numero_requerente_processo || '';
+    document.getElementById('cnpj_requerente_processo').value = emenda.cnpj_requerente_processo || emenda.numero_requerente_processo || CNPJ_REQUERENTE_PADRAO_PROCESSO;
     document.getElementById('num_emenda').value = emenda.numero_emenda || '';
     let pri = emenda.prioridade || '';
     if (pri === '1º Primeiro') pri = '1º Primeira';
@@ -1299,7 +1300,7 @@ if(btnSalvar) {
             numero_processo: document.getElementById('num_processo').value,
             link_processo_ipm: document.getElementById('link_processo_ipm').value.trim(),
             requerente_processo: document.getElementById('requerente_processo').value.trim() || REQUERENTE_PADRAO_PROCESSO,
-            numero_requerente_processo: document.getElementById('numero_requerente_processo').value.trim(),
+            cnpj_requerente_processo: document.getElementById('cnpj_requerente_processo').value.trim() || CNPJ_REQUERENTE_PADRAO_PROCESSO,
             numero_emenda: document.getElementById('num_emenda').value,
             prioridade: document.getElementById('prioridade').value, 
             bancada: document.getElementById('bancada').value,
@@ -1713,7 +1714,7 @@ if (btnExportar) {
         }
         
         const celulaCsv = valor => '"' + String(valor ?? '').replace(/"/g, '""') + '"';
-        const cabecalhoCsv = ["Ciclo","Processo","Requerente Processo","Numero Requerente","Link Processo IPM","Emenda","Prioridade","Autor","Secretaria","Beneficiario","EnquadramentoCodigo","Enquadramento","Valor (R$)","Progresso Atual","Status Atual","Objeto resumido (controle)","Justificativa","Objetivo Específico"];
+        const cabecalhoCsv = ["Ciclo","Processo","Requerente Processo","CPF/CNPJ Requerente","Link Processo IPM","Emenda","Prioridade","Autor","Secretaria","Beneficiario","EnquadramentoCodigo","Enquadramento","Valor (R$)","Progresso Atual","Status Atual","Objeto resumido (controle)","Justificativa","Objetivo Específico"];
         let csv = cabecalhoCsv.map(celulaCsv).join(";") + "\n";
         
         CICLO.filtrarDoCiclo(filtradosGlobais).forEach(e => {
@@ -1722,7 +1723,7 @@ if (btnExportar) {
             const pct = getEtapaInfo(status, tipoExec).pct || 0;
             const autor = e.vereador !== "Nenhum (Emenda de Bancada)" ? e.vereador : (e.bancada || '');
             const linhaCsv = [
-                CICLO.atual, e.numero_processo || '', e.requerente_processo || REQUERENTE_PADRAO_PROCESSO, e.numero_requerente_processo || '', e.link_processo_ipm || '', e.numero_emenda || '', e.prioridade || '',
+                CICLO.atual, e.numero_processo || '', e.requerente_processo || REQUERENTE_PADRAO_PROCESSO, e.cnpj_requerente_processo || e.numero_requerente_processo || CNPJ_REQUERENTE_PADRAO_PROCESSO, e.link_processo_ipm || '', e.numero_emenda || '', e.prioridade || '',
                 autor || '', e.secretaria || '', e.beneficiario || '',
                 window.PrismaEnquadramentos.codigoDoRegistro(e) || "NAO_INFORMADO",
                 window.PrismaEnquadramentos.rotuloDoRegistro(e),
