@@ -722,6 +722,7 @@ function limparEFecharModal() {
     if(inputUserOrigem) inputUserOrigem.value = '';
     if(containerHistorico) containerHistorico.classList.add('hidden');
     renderizarDadosFormulario(null);
+    atualizarVisibilidadeObjetoControle(null);
     if(containerVersoesRemanejamento) containerVersoesRemanejamento.classList.add('hidden');
     if(timelineLista) timelineLista.innerHTML = '';
     if(listaVersoesRemanejamento) listaVersoesRemanejamento.innerHTML = '';
@@ -758,6 +759,30 @@ if(btnNovaEmenda) {
         if(modalEmenda) modalEmenda.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
     });
+}
+
+
+// Regra Objeto × Objetivo (22/12/2026): o formulário só tem Justificativa e
+// Objetivo Específico. O campo legado "objeto" é resumo do controle: quando
+// igual ao objetivo, é derivado (some da tela e sincroniza ao salvar); quando
+// diferente da justificativa e do objetivo, é histórico e continua visível
+// como "Objeto resumido (controle)", sem ser sobrescrito pelo objetivo.
+function normalizarTextoEmenda(v) { return String(v ?? '').trim().replace(/\s+/g, ' '); }
+function objetoEhResumoHistorico(emenda) {
+    const objeto = normalizarTextoEmenda(emenda?.objeto);
+    if (!objeto) return false;
+    return objeto !== normalizarTextoEmenda(emenda?.objetivo_especifico)
+        && objeto !== normalizarTextoEmenda(emenda?.justificativa);
+}
+function objetoParaSalvar(original, objetoDigitado, objetivoDigitado) {
+    // Novo cadastro ou objeto que era cópia do objetivo: deriva do objetivo.
+    // Objeto histórico diferente: preserva o texto do campo de controle.
+    if (!original || !objetoEhResumoHistorico(original)) return objetivoDigitado;
+    return objetoDigitado;
+}
+function atualizarVisibilidadeObjetoControle(emenda) {
+    const container = document.getElementById('container-objeto-controle');
+    if (container) container.classList.toggle('hidden', !objetoEhResumoHistorico(emenda));
 }
 
 function escaparHtmlAdmin(texto) {
@@ -1143,6 +1168,7 @@ async function preencherModalEdicao(id, somenteLeitura = false) {
     document.getElementById('objeto').value = emenda.objeto || '';
     document.getElementById('justificativa').value = emenda.justificativa || '';
     document.getElementById('objetivo_especifico').value = emenda.objetivo_especifico || '';
+    atualizarVisibilidadeObjetoControle(emenda);
     renderizarDadosFormulario(emenda);
     
     const cbRemanejada = document.getElementById('remanejada'); if(cbRemanejada) cbRemanejada.checked = emenda.remanejada || false;
@@ -1257,7 +1283,7 @@ if(btnSalvar) {
             valor: parseFloat(document.getElementById('valor').value), 
             acao: document.getElementById('acao').value,
             dotacao: document.getElementById('dotacao').value, 
-            objeto: document.getElementById('objeto').value,
+            objeto: objetoParaSalvar(idEdicao ? emendaOriginalSendoEditada : null, document.getElementById('objeto').value, document.getElementById('objetivo_especifico').value),
             justificativa: document.getElementById('justificativa').value,
             objetivo_especifico: document.getElementById('objetivo_especifico').value,
             remanejada: document.getElementById('remanejada').checked, 
@@ -1659,7 +1685,7 @@ if (btnExportar) {
         }
         
         const celulaCsv = valor => '"' + String(valor ?? '').replace(/"/g, '""') + '"';
-        const cabecalhoCsv = ["Ciclo","Processo","Emenda","Prioridade","Autor","Secretaria","Beneficiario","EnquadramentoCodigo","Enquadramento","Valor (R$)","Progresso Atual","Status Atual","Objeto","Justificativa","Objetivo Específico"];
+        const cabecalhoCsv = ["Ciclo","Processo","Emenda","Prioridade","Autor","Secretaria","Beneficiario","EnquadramentoCodigo","Enquadramento","Valor (R$)","Progresso Atual","Status Atual","Objeto resumido (controle)","Justificativa","Objetivo Específico"];
         let csv = cabecalhoCsv.map(celulaCsv).join(";") + "\n";
         
         CICLO.filtrarDoCiclo(filtradosGlobais).forEach(e => {
@@ -1673,7 +1699,7 @@ if (btnExportar) {
                 window.PrismaEnquadramentos.codigoDoRegistro(e) || "NAO_INFORMADO",
                 window.PrismaEnquadramentos.rotuloDoRegistro(e),
                 (e.valor || 0).toString().replace('.', ','), pct + '%', status,
-                e.objeto || '', e.justificativa || '', e.objetivo_especifico || ''
+                objetoEhResumoHistorico(e) ? e.objeto : '', e.justificativa || '', e.objetivo_especifico || ''
             ];
             csv += linhaCsv.map(celulaCsv).join(";") + "\n";
         });

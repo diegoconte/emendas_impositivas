@@ -373,11 +373,16 @@
                     const valorFormatado = (emenda.valor || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2});
                     const secretariaFormatada = emenda.secretaria || 'Não definida';
                     const beneficiarioLimitado = (emenda.beneficiario || '-').length > 40 ? (emenda.beneficiario).substring(0,40) + '...' : (emenda.beneficiario || '-');
-                    const detalhePublico = (emenda.objeto || emenda.justificativa || emenda.objetivo_especifico) ? `
+                    // Formulário só tem Justificativa e Objetivo Específico; "objeto"
+                    // legado igual ao objetivo é derivado e não se repete. Só aparece
+                    // como resumo do controle quando difere dos dois textos do formulário.
+                    const normPublico = v => String(v ?? '').trim().replace(/\s+/g, ' ');
+                    const objetoHistorico = normPublico(emenda.objeto) && normPublico(emenda.objeto) !== normPublico(emenda.objetivo_especifico) && normPublico(emenda.objeto) !== normPublico(emenda.justificativa) ? emenda.objeto : '';
+                    const detalhePublico = (objetoHistorico || emenda.justificativa || emenda.objetivo_especifico) ? `
                                 <details class="mt-2 text-xs text-gray-600 dark:text-gray-300">
-                                    <summary class="cursor-pointer font-semibold text-emerald-700 dark:text-emerald-400">Objeto, justificativa e objetivo</summary>
+                                    <summary class="cursor-pointer font-semibold text-emerald-700 dark:text-emerald-400">Justificativa e objetivo</summary>
                                     <div class="mt-2 space-y-2 leading-relaxed">
-                                        ${emenda.objeto ? `<p><strong>Objeto:</strong> ${escaparHtmlPublico(emenda.objeto)}</p>` : ''}
+                                        ${objetoHistorico ? `<p><strong>Objeto resumido (controle):</strong> ${escaparHtmlPublico(objetoHistorico)}</p>` : ''}
                                         ${emenda.justificativa ? `<p><strong>Justificativa:</strong> ${escaparHtmlPublico(emenda.justificativa)}</p>` : ''}
                                         ${emenda.objetivo_especifico ? `<p><strong>Objetivo específico:</strong> ${escaparHtmlPublico(emenda.objetivo_especifico)}</p>` : ''}
                                     </div>
