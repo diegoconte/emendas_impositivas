@@ -248,7 +248,9 @@
             'Bancada Cidadania': 'CIDADANIA'
         };
 
-        function escaparHtmlPublico(texto) {
+        const URL_CONSULTA_PROCESSO_IPM_PUBLICO = 'https://horizontina.atende.net/autoatendimento/servicos/consulta-de-processo-digital/detalhar/1';
+            document.addEventListener('click', (ev) => { const a = ev.target.closest && ev.target.closest('[data-copiar-consulta-processo]'); if (a && navigator.clipboard) navigator.clipboard.writeText(a.getAttribute('data-copiar-consulta-processo')).catch(() => {}); });
+            function escaparHtmlPublico(texto) {
             return String(texto ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         }
 
@@ -392,7 +394,7 @@
                         <tr class="border-b border-gray-100 dark:border-gray-700/50 ${rowClass}">
                             <td class="px-4 py-4 sm:px-6">
                                 <div class="text-sm font-black text-gray-800 dark:text-gray-200 transition-colors">${emenda.numero_emenda || '-'}</div>
-                                <div class="text-[11px] text-gray-500 dark:text-gray-400 mt-1 transition-colors">${emenda.link_processo_ipm && /^https:\/\//i.test(emenda.link_processo_ipm) ? `<a href="${escaparHtmlPublico(emenda.link_processo_ipm)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">Processo digital IPM${emenda.numero_processo ? ' nº ' + escaparHtmlPublico(emenda.numero_processo) : ''} — consultar trâmites e documentos</a>` : (emenda.numero_processo ? `Processo digital IPM nº ${escaparHtmlPublico(emenda.numero_processo)}` : 'Processo digital IPM: ainda não aberto')}<br><span class="font-mono">${window.PrismaEnquadramentos.rotuloDoRegistro(emenda)}</span></div>
+                                <div class="text-[11px] text-gray-500 dark:text-gray-400 mt-1 transition-colors">${emenda.numero_processo || emenda.link_processo_ipm ? `<a href="${escaparHtmlPublico(emenda.link_processo_ipm && /^https:\/\//i.test(emenda.link_processo_ipm) ? emenda.link_processo_ipm : URL_CONSULTA_PROCESSO_IPM_PUBLICO)}" target="_blank" rel="noopener noreferrer" data-copiar-consulta-processo="${escaparHtmlPublico(['Processo: ' + (emenda.numero_processo || ''), 'Requerente: ' + (emenda.requerente_processo || 'Câmara Municipal de Vereadores'), emenda.numero_requerente_processo ? 'Nº do requerente: ' + emenda.numero_requerente_processo : ''].filter(Boolean).join(' | '))}" title="Abre a consulta oficial do IPM e copia processo + requerente para colar" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">Processo digital IPM${emenda.numero_processo ? ' nº ' + escaparHtmlPublico(emenda.numero_processo) : ''} — consultar trâmites e documentos</a><br>Requerente: ${escaparHtmlPublico(emenda.requerente_processo || 'Câmara Municipal de Vereadores')}${emenda.numero_requerente_processo ? ' · nº ' + escaparHtmlPublico(emenda.numero_requerente_processo) : ''}` : 'Processo digital IPM: ainda não aberto'}<br><span class="font-mono">${window.PrismaEnquadramentos.rotuloDoRegistro(emenda)}</span></div>
                             </td>
                             <td class="px-4 py-4 sm:px-6">
                                 <div class="text-sm">${vereadorFormatado}</div>
