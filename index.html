@@ -248,6 +248,10 @@
             'Bancada Cidadania': 'CIDADANIA'
         };
 
+        function escaparHtmlPublico(texto) {
+            return String(texto ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
         function formatarMoedaAbreviada(valor) { 
             if (valor >= 1000000) return 'R$ ' + (valor / 1000000).toFixed(2).replace('.', ',') + ' Mi'; 
             if (valor >= 1000) return 'R$ ' + (valor / 1000).toFixed(2).replace('.', ',') + ' Mil'; 
@@ -369,6 +373,15 @@
                     const valorFormatado = (emenda.valor || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2});
                     const secretariaFormatada = emenda.secretaria || 'Não definida';
                     const beneficiarioLimitado = (emenda.beneficiario || '-').length > 40 ? (emenda.beneficiario).substring(0,40) + '...' : (emenda.beneficiario || '-');
+                    const detalhePublico = (emenda.objeto || emenda.justificativa || emenda.objetivo_especifico) ? `
+                                <details class="mt-2 text-xs text-gray-600 dark:text-gray-300">
+                                    <summary class="cursor-pointer font-semibold text-emerald-700 dark:text-emerald-400">Objeto, justificativa e objetivo</summary>
+                                    <div class="mt-2 space-y-2 leading-relaxed">
+                                        ${emenda.objeto ? `<p><strong>Objeto:</strong> ${escaparHtmlPublico(emenda.objeto)}</p>` : ''}
+                                        ${emenda.justificativa ? `<p><strong>Justificativa:</strong> ${escaparHtmlPublico(emenda.justificativa)}</p>` : ''}
+                                        ${emenda.objetivo_especifico ? `<p><strong>Objetivo específico:</strong> ${escaparHtmlPublico(emenda.objetivo_especifico)}</p>` : ''}
+                                    </div>
+                                </details>` : '';
 
                     htmlContent += `
                         <tr class="border-b border-gray-100 dark:border-gray-700/50 ${rowClass}">
@@ -383,6 +396,7 @@
                             <td class="px-4 py-4 sm:px-6">
                                 <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider mb-0.5">${secretariaFormatada}</div>
                                 <div class="text-sm font-medium text-gray-700 dark:text-gray-300 transition-colors" title="${emenda.beneficiario}">${beneficiarioLimitado}</div>
+                                ${detalhePublico}
                             </td>
                             <td class="px-4 py-4 sm:px-6 text-xs sm:text-sm">
                                 <span class="${statusColor} transition-colors">${statusAtual}</span>

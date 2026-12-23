@@ -469,6 +469,8 @@ function aplicarFiltrosEOrdenacao() {
                 ${emenda.numero_emenda || ''} 
                 ${emenda.beneficiario || ''} 
                 ${emenda.objeto || ''} 
+                ${emenda.justificativa || ''} 
+                ${emenda.objetivo_especifico || ''} 
                 ${emenda.secretaria || ''} 
                 ${emenda.bancada || ''} 
                 ${emenda.vereador || ''} 
@@ -478,6 +480,8 @@ function aplicarFiltrosEOrdenacao() {
                 ${tipoExec}
                 ${emenda.projeto_engenharia ? 'engenharia projeto' : ''}
                 ${emenda.remanejada ? 'remanejada remanejamento' : ''}
+                ${JSON.stringify(emenda.dados_formulario_pdf || {})}
+                ${JSON.stringify(emenda.origem_coleta || {})}
             `.toLowerCase();
             
             const termosBusca = busca.split(' ').filter(t => t.trim() !== '');
@@ -717,6 +721,7 @@ function limparEFecharModal() {
     const inputUserOrigem = document.getElementById('nova_etapa_usuario_original');
     if(inputUserOrigem) inputUserOrigem.value = '';
     if(containerHistorico) containerHistorico.classList.add('hidden');
+    renderizarDadosFormulario(null);
     if(containerVersoesRemanejamento) containerVersoesRemanejamento.classList.add('hidden');
     if(timelineLista) timelineLista.innerHTML = '';
     if(listaVersoesRemanejamento) listaVersoesRemanejamento.innerHTML = '';
@@ -753,6 +758,103 @@ if(btnNovaEmenda) {
         if(modalEmenda) modalEmenda.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
     });
+}
+
+function escaparHtmlAdmin(texto) {
+    return String(texto ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function valorFormulario(valor) {
+    if (valor === null || valor === undefined || valor === '' || (Array.isArray(valor) && valor.length === 0)) {
+        return '<span class="text-slate-500 italic">não consta no formulário</span>';
+    }
+    if (Array.isArray(valor)) return escaparHtmlAdmin(valor.join(', '));
+    return escaparHtmlAdmin(valor);
+}
+
+function linhaFormulario(rotulo, valor) {
+    return `<div class="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-1 sm:gap-3 py-1.5 border-b border-[#333537]/60 last:border-0"><dt class="text-[11px] font-semibold text-[#9aa0a6]">${escaparHtmlAdmin(rotulo)}</dt><dd class="text-xs text-[#e3e3e3] leading-relaxed break-words">${valorFormulario(valor)}</dd></div>`;
+}
+
+function secaoFormulario(titulo, linhas) {
+    return `<div class="bg-[#17181a] border border-[#333537] rounded-2xl p-4"><h5 class="text-xs font-bold text-white mb-2">${escaparHtmlAdmin(titulo)}</h5><dl>${linhas.join('')}</dl></div>`;
+}
+
+function secaoCreditoFormulario(titulo, credito) {
+    const c = credito || {};
+    const codigoNome = (codigo, nome) => [codigo, nome].filter(Boolean).join(' — ');
+    return secaoFormulario(titulo, [
+        linhaFormulario('Órgão', codigoNome(c.orgao_codigo, c.orgao_nome)),
+        linhaFormulario('Unidade orçamentária', codigoNome(c.unidade_codigo, c.unidade_nome)),
+        linhaFormulario('Função', codigoNome(c.funcao_codigo, c.funcao_nome)),
+        linhaFormulario('Subfunção', codigoNome(c.subfuncao_codigo, c.subfuncao_nome)),
+        linhaFormulario('Programa', codigoNome(c.programa_codigo, c.programa_nome)),
+        linhaFormulario('Ação', codigoNome(c.acao_codigo, c.acao_nome)),
+        linhaFormulario('Elemento bruto no formulário', c.elemento_bruto),
+        linhaFormulario('Elemento normalizado', codigoNome(c.elemento_formatado || c.elemento_codigo, c.elemento_nome)),
+        linhaFormulario('Dotação / referência', c.referencia_dotacao),
+        linhaFormulario('Vínculo / fonte', c.vinculo),
+        linhaFormulario('Valor inicial da dotação', c.valor_inicial_formatado || (c.valor_inicial !== undefined && c.valor_inicial !== null && c.valor_inicial !== '' ? 'R$ ' + Number(c.valor_inicial).toLocaleString('pt-BR', {minimumFractionDigits: 2}) : ''))
+    ]);
+}
+
+function renderizarDadosFormulario(emenda) {
+    const container = document.getElementById('container-dados-formulario');
+    const conteudo = document.getElementById('conteudo-dados-formulario');
+    if (!container || !conteudo) return;
+    if (!emenda) { container.classList.add('hidden'); conteudo.innerHTML = ''; return; }
+    const dados = emenda.dados_formulario_pdf || {};
+    const origem = emenda.origem_coleta || {};
+    const signatarios = Array.isArray(dados.signatarios)
+        ? dados.signatarios.map(item => {
+            const texto = typeof item === 'string' ? item : (item && (item.nome || item.signatario || item.name)) || '';
+            return String(texto).replace(/\b\d{3}\.?\*{3}\.?\*{3}-?\d{2}\b/g, '').replace(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g, '').trim();
+        }).filter(Boolean)
+        : [];
+    const linkOrigem = typeof origem.url === 'string' && origem.url.startsWith('https://')
+        ? `<a class="text-[#8ab4f8] underline break-all" href="${escaparHtmlAdmin(origem.url)}" target="_blank" rel="noopener noreferrer">Abrir arquivo de origem</a>`
+        : '';
+    const valorEmenda = emenda.valor !== undefined && emenda.valor !== null && emenda.valor !== ''
+        ? 'R$ ' + Number(emenda.valor).toLocaleString('pt-BR', {minimumFractionDigits: 2}) : '';
+    conteudo.innerHTML = [
+        secaoFormulario('Identificação da emenda', [
+            linhaFormulario('Número da emenda', emenda.numero_emenda),
+            linhaFormulario('Projeto de lei', dados.projeto_lei),
+            linhaFormulario('Tipo da emenda', dados.tipo_emenda),
+            linhaFormulario('Autoria no formulário', dados.autoria_bruta),
+            linhaFormulario('Vereador(a) no controle', emenda.vereador),
+            linhaFormulario('Bancada no controle', emenda.bancada),
+            linhaFormulario('Prioridade no formulário', dados.prioridade_bruta),
+            linhaFormulario('Prioridade no controle', emenda.prioridade),
+            linhaFormulario('Beneficiário', emenda.beneficiario),
+            linhaFormulario('CNPJ(s) no formulário', dados.cnpjs),
+            linhaFormulario('Secretaria executora/gestora', emenda.secretaria),
+            linhaFormulario('Tipo de execução', emenda.tipo_execucao),
+            linhaFormulario('Enquadramento no controle', window.PrismaEnquadramentos ? window.PrismaEnquadramentos.rotuloDoRegistro(emenda) : emenda.enquadramento),
+            linhaFormulario('Valor da emenda', valorEmenda),
+            linhaFormulario('Tipo de crédito', dados.credito_tipo),
+            linhaFormulario('Data do documento', dados.data_documento)
+        ]),
+        secaoCreditoFormulario('Crédito orçamentário suplementado', dados.credito_suplementado),
+        secaoCreditoFormulario('Crédito orçamentário reduzido', dados.credito_reduzido),
+        secaoFormulario('Documento e origem da coleta', [
+            linhaFormulario('Protocolo da Câmara (origem, não é processo no IPM)', origem.protocolo),
+            linhaFormulario('Signatários (sem CPF)', signatarios),
+            linhaFormulario('Código de autenticidade', dados.codigo_autenticidade || origem.codigo_autenticidade),
+            linhaFormulario('Código de rodapé sem rótulo', origem.codigo_rodape_sem_rotulo),
+            linhaFormulario('Chave de verificação da assinatura', origem.chave_verificacao),
+            linhaFormulario('Hash da assinatura', origem.hash_assinatura),
+            linhaFormulario('SHA-256 do arquivo coletado', origem.sha256),
+            linhaFormulario('Diário Oficial', origem.diario),
+            linhaFormulario('Página do Diário', origem.pagina_diario),
+            linhaFormulario('Reapresentada', origem.reapresentada === true ? 'Sim' : (origem.reapresentada === false ? 'Não' : '')),
+            linhaFormulario('Arquivo de origem', origem.arquivo_enviado || origem.arquivo),
+            linhaFormulario('Fonte da coleta', origem.fonte),
+            linhaFormulario('Histórico da coleta', origem.historico_diario),
+            `<div class="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-1 sm:gap-3 py-1.5"><dt class="text-[11px] font-semibold text-[#9aa0a6]">Link do arquivo de origem</dt><dd class="text-xs text-[#e3e3e3] leading-relaxed break-words">${linkOrigem || valorFormulario('')}</dd></div>`
+        ])
+    ].join('');
+    container.classList.remove('hidden');
 }
 
 function renderizarHistoricoNoModal() {
@@ -1039,6 +1141,9 @@ async function preencherModalEdicao(id, somenteLeitura = false) {
     document.getElementById('dotacao').value = emenda.dotacao || '';
     document.getElementById('valor').value = emenda.valor || '';
     document.getElementById('objeto').value = emenda.objeto || '';
+    document.getElementById('justificativa').value = emenda.justificativa || '';
+    document.getElementById('objetivo_especifico').value = emenda.objetivo_especifico || '';
+    renderizarDadosFormulario(emenda);
     
     const cbRemanejada = document.getElementById('remanejada'); if(cbRemanejada) cbRemanejada.checked = emenda.remanejada || false;
     const cbEng = document.getElementById('projeto_engenharia'); if(cbEng) cbEng.checked = emenda.projeto_engenharia || false;
@@ -1153,6 +1258,8 @@ if(btnSalvar) {
             acao: document.getElementById('acao').value,
             dotacao: document.getElementById('dotacao').value, 
             objeto: document.getElementById('objeto').value,
+            justificativa: document.getElementById('justificativa').value,
+            objetivo_especifico: document.getElementById('objetivo_especifico').value,
             remanejada: document.getElementById('remanejada').checked, 
             projeto_engenharia: document.getElementById('projeto_engenharia').checked,
             data_atualizacao: new Date().toISOString(),
@@ -1164,8 +1271,8 @@ if(btnSalvar) {
         if (idEdicao && emendaOriginalSendoEditada) {
             // O formulário não edita estes campos importados. Reenviá-los no
             // update parcial impede que uma edição comum apague a origem do
-            // PDF, a justificativa/objetivo ou o protocolo da Câmara.
-            ['dados_formulario_pdf', 'origem_coleta', 'justificativa', 'objetivo_especifico',
+            // PDF ou o protocolo da Câmara. Justificativa e objetivo são editáveis acima.
+            ['dados_formulario_pdf', 'origem_coleta',
              '_chave_deduplicacao', '_origem', '_revisao_pendente', 'importado_em', 'importado_por']
                 .forEach(campo => {
                     if (Object.prototype.hasOwnProperty.call(emendaOriginalSendoEditada, campo)) {
@@ -1551,22 +1658,24 @@ if (btnExportar) {
             return;
         }
         
-        let csv = "Ciclo;Processo;Emenda;Prioridade;Autor;Secretaria;Beneficiario;EnquadramentoCodigo;Enquadramento;Valor (R$);Progresso Atual;Status Atual\n";
+        const celulaCsv = valor => '"' + String(valor ?? '').replace(/"/g, '""') + '"';
+        const cabecalhoCsv = ["Ciclo","Processo","Emenda","Prioridade","Autor","Secretaria","Beneficiario","EnquadramentoCodigo","Enquadramento","Valor (R$)","Progresso Atual","Status Atual","Objeto","Justificativa","Objetivo Específico"];
+        let csv = cabecalhoCsv.map(celulaCsv).join(";") + "\n";
         
         CICLO.filtrarDoCiclo(filtradosGlobais).forEach(e => {
             const tipoExec = e.tipo_execucao || "Direta";
             const status = e.historico_status && e.historico_status.length > 0 ? e.historico_status[e.historico_status.length - 1].status : "Aguardando Início";
             const pct = getEtapaInfo(status, tipoExec).pct || 0;
-            
-            const numProc = e.numero_processo || '';
-            const numEmen = e.numero_emenda || '';
-            const prio = e.prioridade || '';
             const autor = e.vereador !== "Nenhum (Emenda de Bancada)" ? e.vereador : (e.bancada || '');
-            const sec = e.secretaria || '';
-            const ben = (e.beneficiario || '').replace(/;/g, ','); 
-            const val = (e.valor || 0).toString().replace('.', ','); 
-            
-            csv += `${CICLO.atual};${numProc};${numEmen};${prio};${autor};${sec};${ben};${window.PrismaEnquadramentos.codigoDoRegistro(e) || "NAO_INFORMADO"};${window.PrismaEnquadramentos.rotuloDoRegistro(e).replace(/;/g,",")};${val};${pct}%;${status}\n`;
+            const linhaCsv = [
+                CICLO.atual, e.numero_processo || '', e.numero_emenda || '', e.prioridade || '',
+                autor || '', e.secretaria || '', e.beneficiario || '',
+                window.PrismaEnquadramentos.codigoDoRegistro(e) || "NAO_INFORMADO",
+                window.PrismaEnquadramentos.rotuloDoRegistro(e),
+                (e.valor || 0).toString().replace('.', ','), pct + '%', status,
+                e.objeto || '', e.justificativa || '', e.objetivo_especifico || ''
+            ];
+            csv += linhaCsv.map(celulaCsv).join(";") + "\n";
         });
 
         const blob = new Blob(["\ufeff" + csv], { type: 'text/csv;charset=utf-8;' });

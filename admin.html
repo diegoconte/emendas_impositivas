@@ -527,11 +527,28 @@
                             </div>
                         </div>
 
-                        <div class="mt-4">
-                            <label class="block text-xs font-semibold text-[#9aa0a6] mb-1">Objeto Resumido / Justificativa</label>
-                            <textarea id="objeto" rows="3" placeholder="Resumo do objetivo da emenda ou parceria..." class="w-full p-2.5 bg-[#17181a] border border-[#333537] rounded-xl focus:ring-2 focus:ring-[#8ab4f8] outline-none text-white placeholder-[#9aa0a6]/50 text-xs leading-relaxed" required></textarea>
+                        <div class="mt-4 space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-[#9aa0a6] mb-1">Objeto</label>
+                                <textarea id="objeto" rows="3" placeholder="Objeto da emenda..." class="w-full p-2.5 bg-[#17181a] border border-[#333537] rounded-xl focus:ring-2 focus:ring-[#8ab4f8] outline-none text-white placeholder-[#9aa0a6]/50 text-xs leading-relaxed" required></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-[#9aa0a6] mb-1">Justificativa</label>
+                                <textarea id="justificativa" rows="6" placeholder="Justificativa completa da emenda impositiva..." class="w-full p-2.5 bg-[#17181a] border border-[#333537] rounded-xl focus:ring-2 focus:ring-[#8ab4f8] outline-none text-white placeholder-[#9aa0a6]/50 text-xs leading-relaxed"></textarea>
+                                <p class="text-[11px] text-[#9aa0a6] mt-1">Confira se a justificativa indica beneficiário diferente do campo Beneficiário ou execução incompatível com a modalidade.</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-[#9aa0a6] mb-1">Objetivo Específico</label>
+                                <textarea id="objetivo_especifico" rows="4" placeholder="Objetivo específico da emenda..." class="w-full p-2.5 bg-[#17181a] border border-[#333537] rounded-xl focus:ring-2 focus:ring-[#8ab4f8] outline-none text-white placeholder-[#9aa0a6]/50 text-xs leading-relaxed"></textarea>
+                            </div>
                         </div>
                     </div>
+
+                    <section id="container-dados-formulario" class="hidden mt-6 border-t border-[#333537] pt-5">
+                        <h4 class="text-xs font-bold text-[#8ab4f8] uppercase tracking-wider mb-1">Dados completos do formulário da emenda</h4>
+                        <p class="text-[11px] text-[#9aa0a6] mb-4">Espelho de consulta dos dados coletados do formulário/PDF, para auditoria sem reabrir o arquivo. Estes dados de origem são preservados ao salvar; objeto, justificativa e objetivo são editados nos campos acima.</p>
+                        <div id="conteudo-dados-formulario" class="space-y-4"></div>
+                    </section>
 
                     <!-- CAIXA DE ADICIONAR ETAPA DO HISTÓRICO -->
                     <div id="container-historico" class="hidden mt-6 border-t border-[#333537] pt-5">
