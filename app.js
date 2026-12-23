@@ -465,7 +465,7 @@ function aplicarFiltrosEOrdenacao() {
         let passaBusca = true;
         if (busca) {
             const textoBusca = `
-                ${emenda.numero_processo || ''} 
+                ${emenda.numero_processo || ''} ${emenda.link_processo_ipm || ''} 
                 ${emenda.numero_emenda || ''} 
                 ${emenda.beneficiario || ''} 
                 ${emenda.objeto || ''} 
@@ -648,7 +648,7 @@ function renderizarTabela(dados) {
         const btnExcluirHtml = podeExcluir ? `<button type="button" class="btn-excluir flex items-center gap-1.5 px-3 py-1.5 bg-red-900/20 hover:bg-red-900/40 text-red-400 font-medium rounded-md transition text-xs shadow-sm border border-red-800/30" title="Excluir Emenda Definitivamente" data-id="${emenda.id}"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg> Excluir</button>` : '';
 
         tr.innerHTML = `
-            <td class="px-6 py-4"><div class="text-sm font-bold text-slate-200">${emenda.numero_processo || '-'}</div><div class="text-xs text-slate-500">${emenda.numero_emenda || '-'}</div>${prioridadeHtml} ${badgeRemanejada} ${badgeEngenharia} ${badgeGrupo}</td>
+            <td class="px-6 py-4"><div class="text-sm font-bold text-slate-200">${emenda.numero_processo ? escaparHtmlAdmin(emenda.numero_processo) : 'Processo ainda não aberto'}</div>${emenda.link_processo_ipm && linkProcessoIpmValido(emenda.link_processo_ipm) ? `<a href="${escaparHtmlAdmin(emenda.link_processo_ipm)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-blue-400 hover:underline">Processo digital IPM${emenda.numero_processo ? ' nº ' + escaparHtmlAdmin(emenda.numero_processo) : ''} — consultar trâmites e documentos</a>` : ''}<div class="text-xs text-slate-500">${emenda.numero_emenda || '-'}</div>${prioridadeHtml} ${badgeRemanejada} ${badgeEngenharia} ${badgeGrupo}</td>
             <td class="px-6 py-4"><div class="text-sm text-slate-200 font-medium">${emenda.bancada || '-'}</div><div class="text-xs text-slate-500">${emenda.vereador || '-'}</div></td>
             <td class="px-6 py-4"><div class="text-sm font-medium text-slate-300" title="${emenda.beneficiario}">${(emenda.beneficiario || '-').length > 25 ? (emenda.beneficiario || '-').substring(0,25) + '...' : (emenda.beneficiario || '-')}</div><div class="text-xs text-slate-500 font-mono mt-0.5">${tipoExec} • <span class="text-blue-400 font-bold">${emenda.secretaria || 'Sem Sec.'}</span><br><span class="text-[10px] text-slate-500">${window.PrismaEnquadramentos.rotuloDoRegistro(emenda)}</span></div></td>
             <td class="px-6 py-4 text-sm font-bold text-emerald-400 whitespace-nowrap">R$ ${(emenda.valor || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
@@ -785,6 +785,11 @@ function atualizarVisibilidadeObjetoControle(emenda) {
     if (container) container.classList.toggle('hidden', !objetoEhResumoHistorico(emenda));
 }
 
+function linkProcessoIpmValido(valor) {
+    const v = String(valor ?? '').trim();
+    if (!v) return true;
+    try { return new URL(v).protocol === 'https:'; } catch (e) { return false; }
+}
 function escaparHtmlAdmin(texto) {
     return String(texto ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -1145,6 +1150,7 @@ async function preencherModalEdicao(id, somenteLeitura = false) {
 
     document.getElementById('emenda_id').value = emenda.id;
     document.getElementById('num_processo').value = emenda.numero_processo || '';
+    document.getElementById('link_processo_ipm').value = emenda.link_processo_ipm || '';
     document.getElementById('num_emenda').value = emenda.numero_emenda || '';
     let pri = emenda.prioridade || '';
     if (pri === '1º Primeiro') pri = '1º Primeira';
@@ -1270,8 +1276,12 @@ if(btnSalvar) {
         }
         if (!window.PrismaEnquadramentos.confirmarSeIncoerente(document.getElementById('enquadramento').value, tipoExec)) return;
         
+        if (!linkProcessoIpmValido(document.getElementById('link_processo_ipm').value)) {
+            showToast("Link do processo IPM inválido: cole uma URL https completa ou deixe em branco.", "error"); return;
+        }
         const novaEmendaData = {
-            numero_processo: document.getElementById('num_processo').value, 
+            numero_processo: document.getElementById('num_processo').value,
+            link_processo_ipm: document.getElementById('link_processo_ipm').value.trim(),
             numero_emenda: document.getElementById('num_emenda').value,
             prioridade: document.getElementById('prioridade').value, 
             bancada: document.getElementById('bancada').value,
@@ -1685,7 +1695,7 @@ if (btnExportar) {
         }
         
         const celulaCsv = valor => '"' + String(valor ?? '').replace(/"/g, '""') + '"';
-        const cabecalhoCsv = ["Ciclo","Processo","Emenda","Prioridade","Autor","Secretaria","Beneficiario","EnquadramentoCodigo","Enquadramento","Valor (R$)","Progresso Atual","Status Atual","Objeto resumido (controle)","Justificativa","Objetivo Específico"];
+        const cabecalhoCsv = ["Ciclo","Processo","Link Processo IPM","Emenda","Prioridade","Autor","Secretaria","Beneficiario","EnquadramentoCodigo","Enquadramento","Valor (R$)","Progresso Atual","Status Atual","Objeto resumido (controle)","Justificativa","Objetivo Específico"];
         let csv = cabecalhoCsv.map(celulaCsv).join(";") + "\n";
         
         CICLO.filtrarDoCiclo(filtradosGlobais).forEach(e => {
@@ -1694,7 +1704,7 @@ if (btnExportar) {
             const pct = getEtapaInfo(status, tipoExec).pct || 0;
             const autor = e.vereador !== "Nenhum (Emenda de Bancada)" ? e.vereador : (e.bancada || '');
             const linhaCsv = [
-                CICLO.atual, e.numero_processo || '', e.numero_emenda || '', e.prioridade || '',
+                CICLO.atual, e.numero_processo || '', e.link_processo_ipm || '', e.numero_emenda || '', e.prioridade || '',
                 autor || '', e.secretaria || '', e.beneficiario || '',
                 window.PrismaEnquadramentos.codigoDoRegistro(e) || "NAO_INFORMADO",
                 window.PrismaEnquadramentos.rotuloDoRegistro(e),
